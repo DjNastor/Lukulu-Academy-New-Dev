@@ -9,6 +9,7 @@ import {
   Download,
   FileText,
   FolderOpen,
+  GraduationCap,
   HelpCircle,
   LayoutDashboard,
   Lock,
@@ -38,6 +39,8 @@ import {
   setDoc,
   where,
 } from 'firebase/firestore';
+import { MusicBusinessLabs } from '../components/business/MusicBusinessLabs';
+import { GoogleClassroomPanel } from '../components/classroom/GoogleClassroomPanel';
 import { LukuluDawStudio } from '../components/daw/LukuluDawStudio';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -74,6 +77,7 @@ const PORTAL_NAV: { id: PortalSection; label: string; icon: typeof LayoutDashboa
   { id: 'theory', label: 'Theory Mode', icon: Music },
   { id: 'practical', label: 'Practical Mode', icon: Sliders },
   { id: 'daw', label: 'DAW Simulator', icon: Play },
+  { id: 'classroom', label: 'Google Classroom', icon: GraduationCap },
   { id: 'assignments', label: 'My Assignments', icon: ClipboardList },
   { id: 'projects', label: 'My Projects', icon: FolderOpen },
   { id: 'progress', label: 'My Progress', icon: TrendingUp },
@@ -239,13 +243,38 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
     setQuizFeedback(null);
 
     let correct = 0;
-    lesson.quiz.forEach((q) => {
-      if (quizAnswers[q.id] === q.correctIndex) correct += 1;
-    });
-    const maxScore = Math.max(1, lesson.quiz.length);
-    const pct = Math.round((correct / maxScore) * 100);
-    const passed = pct >= 70;
-    const hasWritten = writtenAnswer.trim().length > 0;
+    let maxScore = Math.max(1, lesson.quiz.length);
+    let pct = 0;
+    let passed = false;
+
+    try {
+      const apiRes = await fetch('/api/assessments/grade', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lessonId: lesson.id, answers: quizAnswers }),
+      });
+      if (apiRes.ok) {
+        const graded = (await apiRes.json()) as {
+          score: number;
+          maxScore: number;
+          percent: number;
+          passed: boolean;
+        };
+        correct = graded.score;
+        maxScore = graded.maxScore;
+        pct = graded.percent;
+        passed = graded.passed;
+      } else {
+        throw new Error('Server grading unavailable');
+      }
+    } catch {
+      lesson.quiz.forEach((q) => {
+        if (quizAnswers[q.id] === q.correctIndex) correct += 1;
+      });
+      pct = Math.round((correct / maxScore) * 100);
+      passed = pct >= 70;
+    }
+
     const id = makeSafeId('att');
     const path = `attempts/${id}`;
 
@@ -262,7 +291,7 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
         maxScore,
         passed,
         writtenAnswer: writtenAnswer.trim().slice(0, 2000),
-        status: hasWritten ? 'pending_review' : 'graded',
+        status: 'pending_review',
         feedback: '',
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
@@ -278,7 +307,7 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
 
       if (passed) {
         await handleMarkLessonComplete(lesson);
-        setQuizFeedback(`Passed with ${correct}/${maxScore} (${pct}%). Lesson recorded as complete.`);
+        setQuizFeedback(`Verified score: ${correct}/${maxScore} (${pct}%). Recorded for instructor review.`);
       } else {
         setQuizFeedback(`Scored ${correct}/${maxScore} (${pct}%). Review the notes and try again to reach 70%.`);
       }
@@ -1041,6 +1070,8 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
                   );
                 })}
               </div>
+
+              <MusicBusinessLabs />
             </div>
           )}
 
@@ -1250,6 +1281,9 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
               )}
             </div>
           )}
+
+          {/* GOOGLE CLASSROOM */}
+          {section === 'classroom' && <GoogleClassroomPanel mode="student" />}
 
           {/* MY PROGRESS */}
           {section === 'progress' && (

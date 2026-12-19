@@ -419,7 +419,7 @@ service cloud.firestore {
         && isValidAttempt(incoming())
         && incoming().id == attemptId
         && incoming().userId == request.auth.uid
-        && incoming().status in ['graded', 'pending_review']
+        && incoming().status == 'pending_review'
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
       allow update: if isValidId(attemptId)

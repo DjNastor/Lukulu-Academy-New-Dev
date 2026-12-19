@@ -69,7 +69,16 @@ export interface PracticalAssignment {
   checklist: string[];
   requiresTheoryPass: boolean;
   defaultBpm: number;
-  presetKey: 'afrohouse_drums' | 'midi_melody' | 'full_arrangement' | 'blank';
+  presetKey:
+    | 'afrohouse_drums'
+    | 'midi_melody'
+    | 'full_arrangement'
+    | 'blank'
+    | 'workspace_setup'
+    | 'bassline_harmony'
+    | 'sound_design'
+    | 'mix_balance'
+    | 'final_master';
   submissionPrompt: string;
 }
 
@@ -193,9 +202,13 @@ export interface DawTrack {
   reverb: number;
   delay: number;
   cutoff: number;
-  eqLow?: number;   // -12 to +12 dB
-  eqMid?: number;   // -12 to +12 dB
-  eqHigh?: number;  // -12 to +12 dB
+  resonance?: number; // 0.5 to 12 Q
+  attack?: number;    // seconds (0.005 to 0.5)
+  decay?: number;     // seconds (0.05 to 1.2)
+  release?: number;   // seconds (0.04 to 1.2)
+  eqLow?: number;     // -12 to +12 dB
+  eqMid?: number;     // -12 to +12 dB
+  eqHigh?: number;    // -12 to +12 dB
   customSampleName?: string;
   steps: boolean[];
 }
@@ -209,18 +222,30 @@ export interface PianoRollNote {
   velocity: number; // 0.1..1
 }
 
+export interface DawPattern {
+  id: string;
+  name: string;
+  length: 16 | 32;
+  stepsByTrack: Record<string, boolean[]>;
+  notes: PianoRollNote[];
+}
+
 export interface PlaylistBlock {
   id: string;
   trackId: string;
+  patternId?: string;
   barStart: number; // 0..7 (8-bar loop)
   barLength: number; // 1..8
   label: string;
 }
 
 export interface DawPatternPayload {
+  schemaVersion?: 1 | 2;
   tracks: DawTrack[];
   notes: PianoRollNote[];
   playlist: PlaylistBlock[];
+  patterns?: DawPattern[];
+  activePatternId?: string;
   masterVolume: number;
   patternLength?: 16 | 32;
 }
@@ -286,6 +311,7 @@ export type PortalSection =
   | 'theory'
   | 'practical'
   | 'daw'
+  | 'classroom'
   | 'assignments'
   | 'projects'
   | 'progress'

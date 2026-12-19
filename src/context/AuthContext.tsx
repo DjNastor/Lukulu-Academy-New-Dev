@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
+import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
 import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import {
   auth,
@@ -21,12 +21,21 @@ interface AuthContextValue {
   isApprovedStudent: boolean;
   authError: string | null;
   signingIn: boolean;
+  classroomAccessToken: string | null;
+  isSigningInClassroom: boolean;
+  classroomAuthError: string | null;
   signInWithGoogle: () => Promise<boolean>;
+  connectGoogleClassroom: () => Promise<string | null>;
+  clearClassroomToken: () => void;
   signOutUser: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   updateLocalProfileFields: (fields: Partial<Pick<UserProfile, 'displayName' | 'phone' | 'bio'>>) => Promise<void>;
   markEnrolmentPending: () => Promise<void>;
 }
+
+// Keep Google OAuth access token strictly in memory — never localStorage or sessionStorage.
+let cachedClassroomAccessToken: string | null = null;
+let isSigningInFlow = false;
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
@@ -38,6 +47,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isInstructor, setIsInstructor] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [signingIn, setSigningIn] = useState(false);
+  const [classroomAccessToken, setClassroomAccessToken] = useState<string | null>(cachedClassroomAccessToken);
+  const [isSigningInClassroom, setIsSigningInClassroom] = useState(false);
+  const [classroomAuthError, setClassroomAuthError] = useState<string | null>(null);
 
   const loadProfileAndRoles = useCallback(async (firebaseUser: User) => {
     const userPath = `users/${firebaseUser.uid}`;
@@ -113,6 +125,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const unsub = onAuthStateChanged(auth, async (firebaseUser) => {
       setUser(firebaseUser);
       if (firebaseUser) {
+        if (!cachedClassroomAccessToken && !isSigningInFlow) {
+          setClassroomAccessToken(null);
+        }
         try {
           await loadProfileAndRoles(firebaseUser);
         } catch (err) {
@@ -120,6 +135,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setAuthError('Unable to load your academy profile right now. Please try again.');
         }
       } else {
+        cachedClassroomAccessToken = null;
+        setClassroomAccessToken(null);
+        setClassroomAuthError(null);
         setProfile(null);
         setIsAdmin(false);
         setIsInstructor(false);
@@ -129,11 +147,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return unsub;
   }, [loadProfileAndRoles]);
 
+  const clearClassroomToken = useCallback(() => {
+    cachedClassroomAccessToken = null;
+    setClassroomAccessToken(null);
+  }, []);
+
   const signInWithGoogle = useCallback(async () => {
     setSigningIn(true);
     setAuthError(null);
+    isSigningInFlow = true;
     try {
       const result = await signInWithPopup(auth, googleProvider);
+      const credential = GoogleAuthProvider.credentialFromResult(result);
+      if (credential?.accessToken) {
+        cachedClassroomAccessToken = credential.accessToken;
+        setClassroomAccessToken(credential.accessToken);
+        setClassroomAuthError(null);
+      }
       if (result.user) {
         await loadProfileAndRoles(result.user);
       }
@@ -149,12 +179,54 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       return false;
     } finally {
+      isSigningInFlow = false;
       setSigningIn(false);
+    }
+  }, [loadProfileAndRoles]);
+
+  const connectGoogleClassroom = useCallback(async (): Promise<string | null> => {
+    setIsSigningInClassroom(true);
+    setClassroomAuthError(null);
+    isSigningInFlow = true;
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      const credential = GoogleAuthProvider.credentialFromResult(result);
+      const token = credential?.accessToken || null;
+      if (!token) {
+        cachedClassroomAccessToken = null;
+        setClassroomAccessToken(null);
+        setClassroomAuthError('Google did not return an access token. Please grant Classroom permission and try again.');
+        return null;
+      }
+      cachedClassroomAccessToken = token;
+      setClassroomAccessToken(token);
+      if (result.user) {
+        await loadProfileAndRoles(result.user);
+      }
+      return token;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg.includes('popup-closed-by-user')) {
+        setClassroomAuthError('Google sign-in was cancelled before finishing.');
+      } else if (msg.includes('popup-blocked')) {
+        setClassroomAuthError('Sign-in pop-up was blocked by your browser. Please allow pop-ups and try again.');
+      } else if (msg.includes('unauthorized-domain')) {
+        setClassroomAuthError('This domain is not yet authorised for Google Sign-In in Firebase.');
+      } else {
+        setClassroomAuthError('Could not connect to Google Classroom. Please try again.');
+      }
+      return null;
+    } finally {
+      isSigningInFlow = false;
+      setIsSigningInClassroom(false);
     }
   }, [loadProfileAndRoles]);
 
   const signOutUser = useCallback(async () => {
     await signOut(auth);
+    cachedClassroomAccessToken = null;
+    setClassroomAccessToken(null);
+    setClassroomAuthError(null);
     setUser(null);
     setProfile(null);
     setIsAdmin(false);
@@ -218,7 +290,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isApprovedStudent,
         authError,
         signingIn,
+        classroomAccessToken,
+        isSigningInClassroom,
+        classroomAuthError,
         signInWithGoogle,
+        connectGoogleClassroom,
+        clearClassroomToken,
         signOutUser,
         refreshProfile,
         updateLocalProfileFields,

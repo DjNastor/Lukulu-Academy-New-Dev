@@ -291,7 +291,7 @@ export const INITIAL_COURSES: CourseDefinition[] = [
       'Master modern digital music production from first principles to release-ready mixes using DAW workflows, theory, synthesis, and practical arrangement.',
     description:
       'A structured four-module training track built around hands-on studio practice. Learn how digital audio workstations work, build rhythmic foundations in the Channel Rack and Step Sequencer, compose expressive melodies in the Piano Roll, arrange full tracks in the Playlist, and finish clean, balanced mixes ready for distribution.',
-    durationLabel: '4 Modules · 13 Guided Lessons',
+    durationLabel: '4 Modules · 10 Guided Lessons · 8 Studio Labs',
     imageUrl: ACADEMY_IMAGES.flProduction,
     highlights: [
       '10-step beginner FL Studio workflow & 5 main windows (Browser, Channel Rack, Piano Roll, Playlist, Mixer)',
@@ -790,6 +790,38 @@ export const INITIAL_COURSES: CourseDefinition[] = [
     ],
     assignments: [
       {
+        id: 'assign-workspace-setup',
+        courseId: 'fl-studio-production',
+        moduleId: 'mod-prod-foundations',
+        moduleCode: 'M01 — Intro to Production',
+        genre: 'Foundations',
+        durationLabel: '1 week',
+        passingScore: 70,
+        title: 'M01 — Studio Workspace & Tempo Setup',
+        objective: 'Navigate the Lukulu Browser Studio, set a comfortable project tempo, trigger your first kick hit, audition audio playback, and save a starter session.',
+        instructions: 'Use Guided Studio Mode to configure tempo, place at least one kick hit in the Channel Rack, press Play (Space), and save your project.',
+        steps: [
+          'Adjust the BPM slider into 110–130 BPM.',
+          'Click any step on the Kick Drum row to program a hit.',
+          'Press Play (Space) to confirm live Web Audio output.',
+          'Click Save (Ctrl/Cmd+S) to persist your starter project.',
+        ],
+        hints: [
+          'Try 120 BPM as a neutral house and pop learning pulse.',
+          'Use F6 to jump back to the Channel Rack anytime.',
+        ],
+        theoryReference: 'Lesson 1.1 (Understanding DAWs) & Lesson 1.4 (10-Step Workflow & Shortcuts)',
+        checklist: [
+          'Tempo between 110 and 130 BPM',
+          'At least 1 active kick hit',
+          'Auditioned and saved',
+        ],
+        requiresTheoryPass: false,
+        defaultBpm: 112,
+        presetKey: 'workspace_setup',
+        submissionPrompt: 'Which two shortcuts did you find most useful when moving between windows?',
+      },
+      {
         id: 'assign-afrohouse-drums',
         courseId: 'fl-studio-production',
         moduleId: 'mod-prod-foundations',
@@ -831,61 +863,196 @@ export const INITIAL_COURSES: CourseDefinition[] = [
         id: 'assign-midi-melody',
         courseId: 'fl-studio-production',
         moduleId: 'mod-prod-theory-midi',
-        title: 'Compose an A Minor MIDI Melody',
-        objective: 'Write a memorable two-phrase MIDI melody and supportive bass root progression inside the Piano Roll.',
+        moduleCode: 'M03 — Theory & Piano Roll',
+        genre: 'Afro House / Melodic',
+        durationLabel: '1 week',
+        passingScore: 70,
+        title: 'M03 — Compose an A Minor MIDI Melody',
+        objective: 'Write a memorable two-phrase MIDI melody inside the Piano Roll using A minor scale tones, breathing rests, and expressive velocity dynamics.',
         instructions:
-          'Switch to the Piano Roll tab in Lukulu DAW Studio and select the Lead or Chord track. Build a balanced call-and-response motif using A minor scale notes (A, B, C, D, E, F, G) paired with rhythmic rests.',
+          'Switch to the Piano Roll tab (F7) in Lukulu DAW Studio and select Pluck Lead or Warm Keys. Build a balanced call-and-response motif using A minor scale notes (A, B, C, D, E, F, G).',
         steps: [
-          'Open the Piano Roll view and select the Lead track.',
-          'Program a 4–6 note opening motif across steps 1–8 using A minor tones.',
-          'Leave brief rhythmic space around step 8 so the phrase breathes.',
-          'Answer the motif in steps 9–16 with a slightly higher or resolving phrase.',
-          'Audition your melody over the Bass and Drum groove, save, and submit.',
+          'Open the Piano Roll view (F7) and select the Lead track.',
+          'Program at least 5 notes staying cleanly inside A minor.',
+          'Leave brief rhythmic space so the phrase breathes.',
+          'Vary note velocities by at least 10% for natural feel.',
+          'Audition your melody over the beat, save, and submit.',
         ],
         hints: [
           'Anchoring strong beats on A, C, or E guarantees clean harmony over an A minor chord.',
-          'Adjust low-pass cutoff slightly in the Mixer to seat the lead warmly into the groove.',
+          'Click any placed note to adjust Length and Velocity.',
         ],
         theoryReference: 'Lesson 2.1 (Scales & Minor Moods) & Lesson 2.2 (MIDI Timing & Velocity)',
         checklist: [
-          'Melody stays within A minor scale tones',
-          'Includes intentional breathing space (rests)',
-          'Auditioned against bass and drums cleanly',
+          'At least 5 melodic notes in A minor',
+          'Intentional breathing space (rests)',
+          'Velocity variation for human feel',
         ],
-        requiresTheoryPass: true,
+        requiresTheoryPass: false,
         defaultBpm: 118,
         presetKey: 'midi_melody',
         submissionPrompt: 'List the root scale you used and how you structured call-and-response phrasing.',
       },
       {
+        id: 'assign-bassline-harmony',
+        courseId: 'fl-studio-production',
+        moduleId: 'mod-prod-theory-midi',
+        moduleCode: 'M04 — Basslines & Harmony',
+        genre: 'Afro House',
+        durationLabel: '1 week',
+        passingScore: 70,
+        title: 'M04 — Sub Bassline & Chord Harmony',
+        objective: 'Compose a supportive A minor sub bassline anchored on root note A paired with warm chord stabs.',
+        instructions: 'Open Piano Roll (F7), select Sub Bass to write your root foundation, then add complementary chords on Warm Keys using Chord Stamps.',
+        steps: [
+          'Select Sub Bass in Piano Roll and program at least 4 in-key notes.',
+          'Anchor the groove on root note A (A2 / MIDI 45).',
+          'Select Warm Keys and stamp at least one Minor chord (+Min).',
+          'Audition low-end balance with Play and save your project.',
+        ],
+        hints: [
+          'Short, syncopated bass notes leave room for the kick punch.',
+          'Try A2 on Step 1, C3 on Step 9, and G2 on Step 13.',
+        ],
+        theoryReference: 'Lesson 2.1 (Scales & Minor Moods) & Lesson 2.2 (MIDI Velocity)',
+        checklist: [
+          '4+ in-key bass notes anchored on A',
+          'Chord harmony layered in Warm Keys',
+          'Auditioned and saved',
+        ],
+        requiresTheoryPass: false,
+        defaultBpm: 120,
+        presetKey: 'bassline_harmony',
+        submissionPrompt: 'Describe how your bassline leaves space for the kick drum.',
+      },
+      {
         id: 'assign-full-arrangement',
         courseId: 'fl-studio-production',
         moduleId: 'mod-prod-arrangement',
-        title: 'Arrange an 8-Bar Dynamic Composition',
-        objective: 'Arrange drums, bass, chords, and melody blocks across an 8-bar Playlist timeline with clear energy progression.',
+        moduleCode: 'M05 — Arrangement',
+        genre: 'Afro House',
+        durationLabel: '1 week',
+        passingScore: 70,
+        title: 'M05 — Arrange an 8-Bar Dynamic Composition',
+        objective: 'Arrange independent patterns (Pat 1, Pat 2, Pat 3) across an 8-bar Playlist timeline with clear Intro, Peak, and Turnaround energy.',
         instructions:
-          'Open the Playlist tab in Lukulu DAW Studio. Toggle blocks across bars 1 to 8 so the track starts minimal, brings in harmonic warmth mid-way, peaks with full instrumentation, and resolves cleanly.',
+          'Open the Playlist tab (F5). Build a sparse Bar 1–2 intro, layer Bass/Chords/Lead for Bars 4–7, and assign distinct patterns or a Bar 8 pull-back.',
         steps: [
-          'Keep bars 1–2 focused on Kick, Hat, and Percussion.',
-          'Introduce Bass and Chords entering at Bar 3.',
-          'Bring in the Lead motif for the peak section on Bars 5–7.',
-          'Pull back Bass or Lead on Bar 8 to create a clean turnaround.',
-          'Adjust Mixer faders and subtle delay/reverb, save, and submit.',
+          'Keep Bar 1 sparse (1–4 layers) for an inviting intro.',
+          'Introduce Bass and Chords entering mid-arrangement.',
+          'Peak with 5+ active layers across Bars 4–7.',
+          'Use Pattern 2/3 or pull back on Bar 8 for a turnaround.',
+          'Save your arrangement and submit.',
         ],
         hints: [
-          'Click any cell in the Playlist grid to toggle that track active for that bar.',
-          'Use Solo and Mute buttons to verify low-end clarity between Kick and Bass.',
+          'Select any clip in the Playlist to change its assigned pattern (Pat 1 / Pat 2 / Pat 3).',
+          'Switch playback mode to Song (L) to audition the full 8-bar arc.',
         ],
         theoryReference: 'Lesson 3.1 (Song Structure & Playlist Arrangement)',
         checklist: [
-          'Gradual energy lift across bars 1–8',
-          'Clear peak section with balanced Mixer levels',
-          'Turnaround or breakdown placed intentionally',
+          '8-bar arrangement span',
+          'Sparse intro leading into fuller peak section',
+          'Multi-pattern variation or Bar 8 turnaround',
         ],
         requiresTheoryPass: false,
         defaultBpm: 120,
         presetKey: 'full_arrangement',
         submissionPrompt: 'Explain how your energy builds from Bar 1 through Bar 8.',
+      },
+      {
+        id: 'assign-sound-design',
+        courseId: 'fl-studio-production',
+        moduleId: 'mod-prod-arrangement',
+        moduleCode: 'M06 — Sound Design',
+        genre: 'Synthesis',
+        durationLabel: '1 week',
+        passingScore: 70,
+        title: 'M06 — Subtractive Synth & Envelope Shaping',
+        objective: 'Shape an original melodic patch inside the Synth Lab controls using filter Cutoff, Resonance, Attack, and Release.',
+        instructions: 'Open Mixer & EQ (F9), locate Bass, Warm Keys, or Pluck Lead, and sculpt the Synth Lab filter and ADSR envelope controls while auditioning notes.',
+        steps: [
+          'Open Mixer & EQ (F9) to access the Synth Lab panel on melodic channels.',
+          'Adjust Cutoff, Resonance, Attack, or Release to transform the timbre.',
+          'Confirm at least 3 notes trigger your shaped patch.',
+          'Audition with Play and save your custom sound patch.',
+        ],
+        hints: [
+          'Short attack + low decay creates percussive plucks; longer attack + release creates lush pads.',
+          'These exact ADSR & filter ideas carry directly into HISE and JUCE instrument building later.',
+        ],
+        theoryReference: 'Lesson 3.2 (Sound Selection & Subtractive Synthesis)',
+        checklist: [
+          'Filter or ADSR parameter shaped on a melodic synth',
+          '3+ MIDI notes triggering the patch',
+          'Auditioned and saved',
+        ],
+        requiresTheoryPass: false,
+        defaultBpm: 120,
+        presetKey: 'sound_design',
+        submissionPrompt: 'Explain how your Cutoff, Attack, and Release settings changed the character of the sound.',
+      },
+      {
+        id: 'assign-mix-balance',
+        courseId: 'fl-studio-production',
+        moduleId: 'mod-prod-mix-master',
+        moduleCode: 'M07 — Mixing',
+        genre: 'Mix Engineering',
+        durationLabel: '1 week',
+        passingScore: 70,
+        title: 'M07 — Multichannel Mix, EQ & Stereo Balance',
+        objective: 'Balance volume, stereo panning, 3-band EQ, and reverb/delay sends while preserving clean Master Bus headroom.',
+        instructions: 'Open Mixer & EQ (F9). Watch the live level meters, carve low-end mud off non-bass channels, pan percussion slightly left/right, and maintain headroom ≤ 90%.',
+        steps: [
+          'Apply purposeful 3-band EQ cuts/boosts (±2 dB or more).',
+          'Spread hi-hats or percussion across stereo with Pan (±15 or more).',
+          'Add subtle Reverb or Delay sends on melodic or clap channels.',
+          'Keep Master Output at or below 90% headroom (no red clipping).',
+        ],
+        hints: [
+          'Cutting EQ Low (-3 to -6 dB) on hats and keys opens room for kick and sub bass.',
+          'Use Solo (S) to audition kick and bass together cleanly.',
+        ],
+        theoryReference: 'Lesson 4.1 (Gain Staging, EQ, Effects & Stereo Balance)',
+        checklist: [
+          '3-band EQ sculpted (±2 dB)',
+          'Stereo panning spread configured',
+          'Reverb/delay depth added with safe headroom',
+        ],
+        requiresTheoryPass: false,
+        defaultBpm: 120,
+        presetKey: 'mix_balance',
+        submissionPrompt: 'Describe your key EQ cuts, panning decisions, and master headroom reading.',
+      },
+      {
+        id: 'assign-final-master',
+        courseId: 'fl-studio-production',
+        moduleId: 'mod-prod-mix-master',
+        moduleCode: 'M08 — Mastering & Export',
+        genre: 'Release Delivery',
+        durationLabel: '1 week',
+        passingScore: 70,
+        title: 'M08 — Final Mixdown & Stereo WAV Export',
+        objective: 'Finalise EQ, stereo balance, sends, and headroom, then render a wet stereo 16-bit 44.1 kHz WAV bounce matching live playback.',
+        instructions: 'Verify your final mix balance in Mixer (F9), confirm clean peak metering without clipping, and export your WAV bounce using the WAV button (Ctrl/Cmd+R).',
+        steps: [
+          'Confirm EQ sculpting, stereo panning, and send effects are balanced.',
+          'Keep Master Output at or below 90% to avoid clipping.',
+          'Export a wet stereo WAV bounce (Ctrl/Cmd+R).',
+          'Submit your completed production dossier for instructor grading.',
+        ],
+        hints: [
+          'Song playback exports the full 8-bar arrangement with reverb and delay tails.',
+        ],
+        theoryReference: 'Lesson 4.2 (Mastering Essentials & Exporting Delivery Files)',
+        checklist: [
+          'Balanced EQ, stereo width, sends, and headroom',
+          'Stereo 16-bit 44.1 kHz WAV exported',
+          'Final project saved and submitted',
+        ],
+        requiresTheoryPass: false,
+        defaultBpm: 120,
+        presetKey: 'final_master',
+        submissionPrompt: 'Summarise your finished production workflow from rhythm to final WAV delivery.',
       },
     ],
   },
@@ -899,7 +1066,7 @@ export const INITIAL_COURSES: CourseDefinition[] = [
       'Build sustainable, rights-aware music careers covering copyright, publishing, SAMRO/CAPASSO/SAMPRA/RISA workflows, distribution, royalties, split sheets, and release strategy.',
     description:
       'Designed for independent artists, producers, songwriters, and emerging label managers. Learn how ownership works across compositions and master recordings, protect your catalogue with split sheets and proper registrations, collect royalties across territories, and run disciplined release campaigns.',
-    durationLabel: '4 Modules · 8 Guided Lessons',
+    durationLabel: '4 Modules · 7 Guided Lessons · 3 Business Sims',
     imageUrl: ACADEMY_IMAGES.musicBusiness,
     highlights: [
       'Copyright split: composition publishing rights vs master recording rights',
@@ -1279,13 +1446,24 @@ function makeSteps(indices: number[], length = 32): boolean[] {
   return steps;
 }
 
-export function createDawPreset(presetKey: 'afrohouse_drums' | 'midi_melody' | 'full_arrangement' | 'blank'): {
+export function createDawPreset(
+  presetKey:
+    | 'afrohouse_drums'
+    | 'midi_melody'
+    | 'full_arrangement'
+    | 'blank'
+    | 'workspace_setup'
+    | 'bassline_harmony'
+    | 'sound_design'
+    | 'mix_balance'
+    | 'final_master'
+): {
   bpm: number;
   swing: number;
   payload: DawPatternPayload;
 } {
   const baseTracks: DawTrack[] = [
-    { id: 'kick', name: 'Kick Drum', type: 'kick', volume: 0.9, pan: 0, muted: false, solo: false, reverb: 0.04, delay: 0, cutoff: 1, eqLow: 1, eqMid: 0, eqHigh: 0, steps: makeSteps([]) },
+    { id: 'kick', name: 'Kick Drum', type: 'kick', volume: 0.9, pan: 0, muted: false, solo: false, reverb: 0.04, delay: 0, cutoff: 1, resonance: 1.0, attack: 0.005, decay: 0.15, release: 0.18, eqLow: 1, eqMid: 0, eqHigh: 0, steps: makeSteps([]) },
     { id: 'snare', name: 'Snare Hit', type: 'snare', volume: 0.68, pan: -0.05, muted: false, solo: false, reverb: 0.16, delay: 0.05, cutoff: 0.9, eqLow: 0, eqMid: 1, eqHigh: 1, steps: makeSteps([]) },
     { id: 'clap', name: 'Crisp Clap', type: 'clap', volume: 0.72, pan: 0.06, muted: false, solo: false, reverb: 0.22, delay: 0.08, cutoff: 0.85, eqLow: -2, eqMid: 0, eqHigh: 1, steps: makeSteps([]) },
     { id: 'hat', name: 'Closed Hat', type: 'hat', volume: 0.52, pan: -0.18, muted: false, solo: false, reverb: 0.08, delay: 0.12, cutoff: 0.9, eqLow: -4, eqMid: 0, eqHigh: 2, steps: makeSteps([]) },
@@ -1331,15 +1509,79 @@ export function createDawPreset(presetKey: 'afrohouse_drums' | 'midi_melody' | '
     { id: 'pl-lead-0', trackId: 'lead', barStart: 4, barLength: 3, label: 'Pluck Motif' },
   ];
 
-  if (presetKey === 'blank') {
+  if (presetKey === 'blank' || presetKey === 'workspace_setup') {
     return {
-      bpm: 120,
+      bpm: presetKey === 'workspace_setup' ? 112 : 120,
       swing: 10,
       payload: {
         tracks: baseTracks,
         notes: [],
         playlist: [],
         masterVolume: 0.82,
+        patternLength: 16,
+      },
+    };
+  }
+
+  if (presetKey === 'bassline_harmony') {
+    const tracks = baseTracks.map((t) => {
+      if (t.id === 'kick') return { ...t, steps: makeSteps([0, 4, 8, 12]) };
+      if (t.id === 'clap') return { ...t, steps: makeSteps([4, 12]) };
+      if (t.id === 'hat') return { ...t, steps: makeSteps([2, 6, 10, 14]) };
+      if (t.id === 'bass') return { ...t, steps: makeSteps([0, 8]) };
+      return t;
+    });
+    return {
+      bpm: 120,
+      swing: 14,
+      payload: {
+        tracks,
+        notes: baseBassNotes.slice(0, 2),
+        playlist: defaultPlaylist.filter((b) => ['kick', 'clap', 'hat', 'bass', 'chord'].includes(b.trackId)),
+        masterVolume: 0.82,
+        patternLength: 16,
+      },
+    };
+  }
+
+  if (presetKey === 'sound_design') {
+    const tracks = baseTracks.map((t) => {
+      if (t.id === 'kick') return { ...t, steps: makeSteps([0, 4, 8, 12]) };
+      if (t.id === 'hat') return { ...t, steps: makeSteps([2, 6, 10, 14]) };
+      if (t.id === 'lead') return { ...t, cutoff: 0.72, resonance: 1.4, attack: 0.012, release: 0.22 };
+      return t;
+    });
+    return {
+      bpm: 120,
+      swing: 12,
+      payload: {
+        tracks,
+        notes: [...baseChordNotes.slice(0, 3), ...baseLeadNotes],
+        playlist: defaultPlaylist.filter((b) => ['kick', 'hat', 'chord', 'lead'].includes(b.trackId)),
+        masterVolume: 0.82,
+        patternLength: 16,
+      },
+    };
+  }
+
+  if (presetKey === 'mix_balance' || presetKey === 'final_master') {
+    const tracks = baseTracks.map((t) => {
+      const flat = { ...t, eqLow: 0, eqMid: 0, eqHigh: 0, pan: 0, reverb: 0.05, delay: 0 };
+      if (t.id === 'kick') return { ...flat, steps: makeSteps([0, 4, 8, 12]) };
+      if (t.id === 'clap') return { ...flat, steps: makeSteps([4, 12]) };
+      if (t.id === 'hat') return { ...flat, steps: makeSteps([0, 2, 4, 6, 8, 10, 12, 14]) };
+      if (t.id === 'openhat') return { ...flat, steps: makeSteps([2, 6, 10, 14]) };
+      if (t.id === 'perc') return { ...flat, steps: makeSteps([3, 6, 9, 13]) };
+      return flat;
+    });
+    return {
+      bpm: 120,
+      swing: 16,
+      payload: {
+        tracks,
+        notes: [...baseBassNotes, ...baseChordNotes, ...baseLeadNotes],
+        playlist: defaultPlaylist,
+        masterVolume: presetKey === 'mix_balance' ? 0.94 : 0.88,
         patternLength: 16,
       },
     };

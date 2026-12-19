@@ -3,6 +3,7 @@ import {
   Award,
   CheckCircle2,
   ClipboardCheck,
+  GraduationCap,
   Lock,
   LogOut,
   Mail,
@@ -13,6 +14,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { collection, doc, getDocs, limit, query, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import { GoogleClassroomPanel } from '../components/classroom/GoogleClassroomPanel';
 import { LukuluDawStudio } from '../components/daw/LukuluDawStudio';
 import { useAuth } from '../context/AuthContext';
 import { INITIAL_COURSES } from '../data/curriculum';
@@ -40,6 +42,7 @@ type AdminTab =
   | 'applications'
   | 'students'
   | 'submissions'
+  | 'classroom'
   | 'certificates'
   | 'pricing'
   | 'messages'
@@ -243,6 +246,7 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (route: AppRoute) =
     { id: 'applications', label: `Applications (${pendingAppsCount})`, icon: ClipboardCheck },
     { id: 'students', label: 'Students', icon: Users },
     { id: 'submissions', label: `Reviews (${openSubsCount + pendingWrittenCount})`, icon: CheckCircle2 },
+    { id: 'classroom', label: 'Google Classroom', icon: GraduationCap },
     { id: 'certificates', label: 'Certificates', icon: Award },
     ...(isAdmin
       ? [
@@ -686,6 +690,7 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (route: AppRoute) =
                   )}
                 </div>
               )}
+              {tab === 'classroom' && <GoogleClassroomPanel mode="instructor" />}
             </>
           )}
         </main>

@@ -14,6 +14,7 @@ import {
   Megaphone,
   Plus,
   RefreshCw,
+  Search,
   Trash2,
   Unplug,
   Users,
@@ -101,6 +102,30 @@ function formatDateInputToClassroomDate(value: string): { year: number; month: n
   if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return undefined;
   return { year: parts[0], month: parts[1], day: parts[2] };
 }
+
+const MUSIC_BUSINESS_CLASSROOM_BRIEFS = [
+  {
+    id: 'biz-split-sheet',
+    label: 'MB-01: Split Sheet & CMO Registration Brief',
+    title: 'MB-01 · Split Sheet & SA CMO Registration Brief',
+    description:
+      'Complete the Lukulu Music Business Split Sheet Validator for a collaborative release.\n\nChecklist:\n1. Verify Master and Publishing percentages each total exactly 100%.\n2. Confirm SAMRO, CAPASSO, and SAMPRA membership/registration readiness for each contributor.\n3. Export or attach your completed split sheet summary.',
+  },
+  {
+    id: 'biz-release-plan',
+    label: 'MB-02: 4-Week Single Release Plan',
+    title: 'MB-02 · 4-Week Single Release Plan',
+    description:
+      'Build a complete 4-week distribution, metadata, and rollout checklist inside the Lukulu Music Business Release Plan simulator.\n\nChecklist:\n1. Lock ISRC, UPC, artwork specs, and distributor delivery at least 3 weeks before release.\n2. Prepare DSP pitch copy, press kit, and short-form social assets.\n3. Submit your completed release readiness score.',
+  },
+  {
+    id: 'biz-royalties',
+    label: 'MB-03: SA Royalty Allocation Simulation',
+    title: 'MB-03 · SA Royalty Allocation Simulation (SAMRO / CAPASSO / SAMPRA)',
+    description:
+      'Model streaming, radio broadcast, and sync revenue across composition, mechanical, and neighbouring rights using the Lukulu SA CMO Royalty Simulator.\n\nChecklist:\n1. Allocate composer vs. publisher shares accurately.\n2. Distinguish SAMRO performance royalties from CAPASSO mechanicals and SAMPRA needletime.\n3. Summarize your royalty flow breakdown.',
+  },
+] as const;
 
 function GoogleIconSvg() {
   return (
@@ -227,6 +252,13 @@ export function GoogleClassroomPanel({ mode }: GoogleClassroomPanelProps) {
   const [matDesc, setMatDesc] = useState('');
   const [matTopicId, setMatTopicId] = useState('');
   const [matLink, setMatLink] = useState('');
+
+  // Local view filters
+  const [courseSearch, setCourseSearch] = useState('');
+  const [workSearch, setWorkSearch] = useState('');
+  const [workTopicFilter, setWorkTopicFilter] = useState('');
+  const [materialSearch, setMaterialSearch] = useState('');
+  const [materialTopicFilter, setMaterialTopicFilter] = useState('');
 
   const handleApiError = useCallback(
     (err: unknown, fallback: string) => {
@@ -407,13 +439,58 @@ export function GoogleClassroomPanel({ mode }: GoogleClassroomPanelProps) {
     return map;
   }, [students]);
 
-  const handlePrefillFromLab = (assignmentId: string) => {
-    const found = academyAssignments.find((a) => a.id === assignmentId);
+  const filteredCourses = useMemo(() => {
+    const q = courseSearch.trim().toLowerCase();
+    if (!q) return courses;
+    return courses.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        (c.section || '').toLowerCase().includes(q) ||
+        (c.enrollmentCode || '').toLowerCase().includes(q)
+    );
+  }, [courseSearch, courses]);
+
+  const filteredCourseWork = useMemo(() => {
+    const q = workSearch.trim().toLowerCase();
+    return courseWork.filter((w) => {
+      if (workTopicFilter && w.topicId !== workTopicFilter) return false;
+      if (!q) return true;
+      return (
+        w.title.toLowerCase().includes(q) ||
+        (w.description || '').toLowerCase().includes(q)
+      );
+    });
+  }, [courseWork, workSearch, workTopicFilter]);
+
+  const filteredMaterials = useMemo(() => {
+    const q = materialSearch.trim().toLowerCase();
+    return materials.filter((m) => {
+      if (materialTopicFilter && m.topicId !== materialTopicFilter) return false;
+      if (!q) return true;
+      return (
+        m.title.toLowerCase().includes(q) ||
+        (m.description || '').toLowerCase().includes(q)
+      );
+    });
+  }, [materials, materialSearch, materialTopicFilter]);
+
+  const handlePrefillFromLab = (templateId: string) => {
+    const bizBrief = MUSIC_BUSINESS_CLASSROOM_BRIEFS.find((b) => b.id === templateId);
+    if (bizBrief) {
+      setWorkTitle(bizBrief.title);
+      setWorkDesc(bizBrief.description);
+      setWorkMaxPoints('100');
+      return;
+    }
+    const found = academyAssignments.find((a) => a.id === templateId);
     if (!found) return;
     setWorkTitle(found.title);
     setWorkDesc(`${found.objective}\n\n${found.instructions}\n\nSteps:\n${found.steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}`);
     setWorkMaxPoints('100');
   };
+
+  const lukuluPortalUrl =
+    typeof window !== 'undefined' ? `${window.location.origin}/#portal` : '';
 
   const onCreateCourseSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -776,37 +853,73 @@ export function GoogleClassroomPanel({ mode }: GoogleClassroomPanelProps) {
         <div className="grid lg:grid-cols-12 gap-5">
           {/* Course List */}
           <div className="lg:col-span-4 space-y-2.5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#7A7368] px-1">
-              Your Classes ({courses.length})
-            </p>
-            {courses.map((course) => {
-              const active = course.id === selectedCourseId;
-              return (
+            <div className="flex items-center justify-between px-1">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#7A7368]">
+                Your Classes ({filteredCourses.length})
+              </p>
+              {courseSearch && (
                 <button
-                  key={course.id}
                   type="button"
-                  onClick={() => setSelectedCourseId(course.id)}
-                  className={`w-full text-left p-4 rounded-xl border transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-[#FFFFFF] border-[#8E632D] shadow-xs'
-                      : 'bg-[#FAF7F2] border-[#E4DCD0] hover:bg-[#FFFFFF]'
-                  }`}
+                  onClick={() => setCourseSearch('')}
+                  className="text-[11px] text-[#8E632D] hover:underline cursor-pointer"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="font-display text-sm font-semibold text-[#1A1917]">{course.name}</p>
-                    <span className="text-[10px] font-medium uppercase tracking-wide px-2 py-0.5 rounded bg-[#F3EDE2] text-[#57524A] shrink-0">
-                      {course.courseState || 'ACTIVE'}
-                    </span>
-                  </div>
-                  {course.section && <p className="text-xs text-[#57524A] mt-0.5">{course.section}</p>}
-                  {isInstructorView && course.enrollmentCode && (
-                    <p className="text-[11px] font-mono text-[#8E632D] mt-2">
-                      Code: {course.enrollmentCode}
-                    </p>
-                  )}
+                  Clear
                 </button>
-              );
-            })}
+              )}
+            </div>
+            {courses.length > 2 && (
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-[#7A7368] absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="search"
+                  value={courseSearch}
+                  onChange={(e) => setCourseSearch(e.target.value)}
+                  placeholder="Filter classes..."
+                  aria-label="Filter Google Classroom courses"
+                  className="w-full pl-8 pr-3 py-2 bg-[#FFFFFF] border border-[#E4DCD0] rounded-lg text-xs text-[#1A1917]"
+                />
+              </div>
+            )}
+            {filteredCourses.length === 0 ? (
+              <div className="bg-[#FAF7F2] border border-[#E4DCD0] rounded-xl p-4 text-xs text-[#57524A]">
+                No classes match "{courseSearch}".
+              </div>
+            ) : (
+              filteredCourses.map((course) => {
+                const active = course.id === selectedCourseId;
+                return (
+                  <button
+                    key={course.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedCourseId(course.id);
+                      setWorkSearch('');
+                      setWorkTopicFilter('');
+                      setMaterialSearch('');
+                      setMaterialTopicFilter('');
+                    }}
+                    className={`w-full text-left p-4 rounded-xl border transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[#FFFFFF] border-[#8E632D] shadow-xs'
+                        : 'bg-[#FAF7F2] border-[#E4DCD0] hover:bg-[#FFFFFF]'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="font-display text-sm font-semibold text-[#1A1917]">{course.name}</p>
+                      <span className="text-[10px] font-medium uppercase tracking-wider text-[#7A7368] shrink-0">
+                        {course.courseState || 'ACTIVE'}
+                      </span>
+                    </div>
+                    {course.section && <p className="text-xs text-[#57524A] mt-0.5">{course.section}</p>}
+                    {isInstructorView && course.enrollmentCode && (
+                      <p className="text-[11px] font-mono text-[#8E632D] mt-2">
+                        Code: {course.enrollmentCode}
+                      </p>
+                    )}
+                  </button>
+                );
+              })
+            )}
           </div>
 
           {/* Selected Course Workspace */}
@@ -923,7 +1036,7 @@ export function GoogleClassroomPanel({ mode }: GoogleClassroomPanelProps) {
                               placeholder="Share a class update, session reminder, or studio tip..."
                               className="w-full px-3.5 py-2 bg-[#FAF7F2] border border-[#E4DCD0] rounded-lg text-xs text-[#1A1917] resize-none"
                             />
-                            <div className="flex flex-wrap items-center gap-3">
+                            <div className="flex flex-wrap items-center gap-2.5">
                               <input
                                 type="url"
                                 value={announcementLink}
@@ -931,9 +1044,18 @@ export function GoogleClassroomPanel({ mode }: GoogleClassroomPanelProps) {
                                 placeholder="Optional link (https://...)"
                                 className="flex-1 min-w-[200px] px-3.5 py-2 bg-[#FAF7F2] border border-[#E4DCD0] rounded-lg text-xs text-[#1A1917]"
                               />
+                              {lukuluPortalUrl && (
+                                <button
+                                  type="button"
+                                  onClick={() => setAnnouncementLink(lukuluPortalUrl)}
+                                  className="px-3 py-2 bg-[#FAF7F2] border border-[#E4DCD0] hover:border-[#8E632D] rounded-lg text-[11px] font-medium text-[#57524A] hover:text-[#1A1917] cursor-pointer whitespace-nowrap"
+                                >
+                                  Attach Student Hub
+                                </button>
+                              )}
                               <button
                                 type="submit"
-                                className="px-4 py-2 bg-[#1A1917] text-[#FAF7F2] hover:bg-[#8E632D] rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+                                className="px-4 py-2 bg-[#1A1917] text-[#FAF7F2] hover:bg-[#8E632D] rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
                               >
                                 Post Announcement
                               </button>
@@ -1013,15 +1135,25 @@ export function GoogleClassroomPanel({ mode }: GoogleClassroomPanelProps) {
                                   if (e.target.value) handlePrefillFromLab(e.target.value);
                                   e.target.value = '';
                                 }}
+                                aria-label="Prefill assignment from Lukulu curriculum"
                                 className="px-2.5 py-1.5 bg-[#FAF7F2] border border-[#E4DCD0] rounded-lg text-[11px] text-[#57524A]"
                               >
-                                <option value="">Prefill from Lukulu Studio Lab…</option>
-                                {academyAssignments.map((lab) => (
-                                  <option key={lab.id} value={lab.id}>
-                                    {lab.moduleCode ? `${lab.moduleCode}: ` : ''}
-                                    {lab.title}
-                                  </option>
-                                ))}
+                                <option value="">Prefill from Lukulu Curriculum…</option>
+                                <optgroup label="FL Studio Studio Labs (M01–M08)">
+                                  {academyAssignments.map((lab) => (
+                                    <option key={lab.id} value={lab.id}>
+                                      {lab.moduleCode ? `${lab.moduleCode}: ` : ''}
+                                      {lab.title}
+                                    </option>
+                                  ))}
+                                </optgroup>
+                                <optgroup label="Music Business Briefs">
+                                  {MUSIC_BUSINESS_CLASSROOM_BRIEFS.map((brief) => (
+                                    <option key={brief.id} value={brief.id}>
+                                      {brief.label}
+                                    </option>
+                                  ))}
+                                </optgroup>
                               </select>
                             </div>
                             <input
@@ -1075,7 +1207,7 @@ export function GoogleClassroomPanel({ mode }: GoogleClassroomPanelProps) {
                                 </select>
                               </div>
                             </div>
-                            <div className="flex flex-wrap items-center gap-3">
+                            <div className="flex flex-wrap items-center gap-2.5">
                               <input
                                 type="url"
                                 value={workLink}
@@ -1083,9 +1215,18 @@ export function GoogleClassroomPanel({ mode }: GoogleClassroomPanelProps) {
                                 placeholder="Optional resource link (https://...)"
                                 className="flex-1 min-w-[200px] px-3.5 py-2 bg-[#FAF7F2] border border-[#E4DCD0] rounded-lg text-xs text-[#1A1917]"
                               />
+                              {lukuluPortalUrl && (
+                                <button
+                                  type="button"
+                                  onClick={() => setWorkLink(lukuluPortalUrl)}
+                                  className="px-3 py-2 bg-[#FAF7F2] border border-[#E4DCD0] hover:border-[#8E632D] rounded-lg text-[11px] font-medium text-[#57524A] hover:text-[#1A1917] cursor-pointer whitespace-nowrap"
+                                >
+                                  Attach Student Hub
+                                </button>
+                              )}
                               <button
                                 type="submit"
-                                className="px-4 py-2 bg-[#1A1917] text-[#FAF7F2] hover:bg-[#8E632D] rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+                                className="px-4 py-2 bg-[#1A1917] text-[#FAF7F2] hover:bg-[#8E632D] rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
                               >
                                 Publish Assignment
                               </button>
@@ -1093,31 +1234,66 @@ export function GoogleClassroomPanel({ mode }: GoogleClassroomPanelProps) {
                           </form>
                         )}
 
+                        {courseWork.length > 0 && (
+                          <div className="flex flex-wrap items-center gap-3">
+                            <div className="relative flex-1 min-w-[200px]">
+                              <Search className="w-3.5 h-3.5 text-[#7A7368] absolute left-3 top-1/2 -translate-y-1/2" />
+                              <input
+                                type="search"
+                                value={workSearch}
+                                onChange={(e) => setWorkSearch(e.target.value)}
+                                placeholder="Search assignments..."
+                                aria-label="Search assignments"
+                                className="w-full pl-8 pr-3 py-2 bg-[#FFFFFF] border border-[#E4DCD0] rounded-lg text-xs text-[#1A1917]"
+                              />
+                            </div>
+                            {topics.length > 0 && (
+                              <select
+                                value={workTopicFilter}
+                                onChange={(e) => setWorkTopicFilter(e.target.value)}
+                                aria-label="Filter assignments by topic"
+                                className="px-3 py-2 bg-[#FFFFFF] border border-[#E4DCD0] rounded-lg text-xs text-[#1A1917]"
+                              >
+                                <option value="">All Topics</option>
+                                {topics.map((t) => (
+                                  <option key={t.topicId} value={t.topicId}>
+                                    {t.name}
+                                  </option>
+                                ))}
+                              </select>
+                            )}
+                          </div>
+                        )}
+
                         {courseWork.length === 0 ? (
                           <div className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-8 text-center text-sm text-[#57524A]">
                             No assignments published in this class yet.
                           </div>
+                        ) : filteredCourseWork.length === 0 ? (
+                          <div className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-8 text-center text-sm text-[#57524A]">
+                            No assignments match your current filter.
+                          </div>
                         ) : (
-                          courseWork.map((w) => {
+                          filteredCourseWork.map((w) => {
                             const mySub = mySubmissions[w.id];
                             return (
                               <div key={w.id} className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-5 space-y-2">
                                 <div className="flex items-start justify-between gap-3">
                                   <div>
                                     <h4 className="font-display text-base font-semibold text-[#1A1917]">{w.title}</h4>
-                                    <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#7A7368] mt-1">
+                                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#7A7368] mt-1 tabular-nums">
                                       <span className="inline-flex items-center gap-1">
                                         <Calendar className="w-3.5 h-3.5" />
                                         {formatClassroomDueDate(w.dueDate, w.dueTime)}
                                       </span>
-                                      {typeof w.maxPoints === 'number' && <span>{w.maxPoints} pts</span>}
+                                      {typeof w.maxPoints === 'number' && <span>· {w.maxPoints} pts</span>}
                                       {w.topicId && topicNameById[w.topicId] && (
-                                        <span className="text-[#8E632D] font-medium">{topicNameById[w.topicId]}</span>
+                                        <span className="text-[#8E632D] font-medium">· {topicNameById[w.topicId]}</span>
                                       )}
                                       {!isInstructorView && mySub && (
-                                        <span className="px-2 py-0.5 rounded bg-[#F5ECE0] text-[#8E632D] font-medium">
-                                          {formatSubmissionState(mySub.state)}
-                                          {typeof mySub.assignedGrade === 'number' ? ` · ${mySub.assignedGrade}/${w.maxPoints ?? '—'}` : ''}
+                                        <span className="font-semibold text-[#8E632D]">
+                                          · {formatSubmissionState(mySub.state)}
+                                          {typeof mySub.assignedGrade === 'number' ? ` (${mySub.assignedGrade}/${w.maxPoints ?? '—'})` : ''}
                                         </span>
                                       )}
                                     </div>
@@ -1291,12 +1467,47 @@ export function GoogleClassroomPanel({ mode }: GoogleClassroomPanelProps) {
                           </div>
                         )}
 
+                        {materials.length > 0 && (
+                          <div className="flex flex-wrap items-center gap-3">
+                            <div className="relative flex-1 min-w-[200px]">
+                              <Search className="w-3.5 h-3.5 text-[#7A7368] absolute left-3 top-1/2 -translate-y-1/2" />
+                              <input
+                                type="search"
+                                value={materialSearch}
+                                onChange={(e) => setMaterialSearch(e.target.value)}
+                                placeholder="Search study materials..."
+                                aria-label="Search study materials"
+                                className="w-full pl-8 pr-3 py-2 bg-[#FFFFFF] border border-[#E4DCD0] rounded-lg text-xs text-[#1A1917]"
+                              />
+                            </div>
+                            {topics.length > 0 && (
+                              <select
+                                value={materialTopicFilter}
+                                onChange={(e) => setMaterialTopicFilter(e.target.value)}
+                                aria-label="Filter materials by topic"
+                                className="px-3 py-2 bg-[#FFFFFF] border border-[#E4DCD0] rounded-lg text-xs text-[#1A1917]"
+                              >
+                                <option value="">All Topics</option>
+                                {topics.map((t) => (
+                                  <option key={t.topicId} value={t.topicId}>
+                                    {t.name}
+                                  </option>
+                                ))}
+                              </select>
+                            )}
+                          </div>
+                        )}
+
                         {materials.length === 0 ? (
                           <div className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-8 text-center text-sm text-[#57524A]">
                             No study materials posted in this class yet.
                           </div>
+                        ) : filteredMaterials.length === 0 ? (
+                          <div className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-8 text-center text-sm text-[#57524A]">
+                            No materials match your current filter.
+                          </div>
                         ) : (
-                          materials.map((m) => (
+                          filteredMaterials.map((m) => (
                             <div key={m.id} className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-5 space-y-2">
                               <div className="flex items-start justify-between gap-3">
                                 <div>

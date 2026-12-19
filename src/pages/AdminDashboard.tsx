@@ -7,10 +7,12 @@ import {
   Lock,
   LogOut,
   Mail,
+  Search,
   Settings,
   ShieldCheck,
   Users,
   Wrench,
+  X,
   XCircle,
 } from 'lucide-react';
 import { collection, doc, getDocs, limit, query, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
@@ -62,6 +64,10 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (route: AppRoute) =
   const [reviewNotes, setReviewNotes] = useState<Record<string, string>>({});
   const [subFeedback, setSubFeedback] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState<string | null>(null);
+  const [appFilter, setAppFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
+  const [studentSearch, setStudentSearch] = useState('');
+  const [studentStatusFilter, setStudentStatusFilter] = useState<'all' | 'approved' | 'pending' | 'none'>('all');
+  const [subStatusFilter, setSubStatusFilter] = useState<'all' | 'submitted' | 'passed' | 'revision_requested'>('all');
 
   // Private tuition config (admin only)
   const [privateCourseId, setPrivateCourseId] = useState(INITIAL_COURSES[0].id);
@@ -317,7 +323,6 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (route: AppRoute) =
             Instructor & Administration Portal
           </h1>
           <div className="flex items-center gap-3 text-xs text-[#57524A]">
-            {notice && <span className="text-[#8E632D] font-medium">{notice}</span>}
             <span>{isAdmin ? 'Administrator' : 'Instructor'}</span>
           </div>
         </header>
@@ -338,6 +343,19 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (route: AppRoute) =
         </div>
 
         <main className="p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-8">
+          {notice && (
+            <div className="flex items-center justify-between gap-3 px-4 py-3 bg-[#F5ECE0] border border-[#B08448]/40 rounded-xl text-xs text-[#1A1917]">
+              <span className="font-medium text-[#8E632D]">{notice}</span>
+              <button
+                type="button"
+                onClick={() => setNotice(null)}
+                className="text-[#57524A] hover:text-[#1A1917] cursor-pointer"
+                aria-label="Dismiss notification"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
           {loading ? (
             <p className="text-sm text-[#57524A]">Loading academy records...</p>
           ) : (
@@ -371,85 +389,196 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (route: AppRoute) =
                 </div>
               )}
 
-              {tab === 'applications' && (
-                <div className="space-y-4">
-                  <h2 className="font-display text-xl font-semibold text-[#1A1917]">Enrolment Applications</h2>
-                  {applications.length === 0 ? (
-                    <p className="text-sm text-[#57524A]">No applications received yet.</p>
-                  ) : (
-                    applications.map((app) => (
-                      <div key={app.id} className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-6 space-y-3">
-                        <div className="flex flex-wrap items-start justify-between gap-2">
-                          <div>
-                            <h3 className="text-base font-semibold text-[#1A1917]">{app.fullName}</h3>
-                            <p className="text-xs text-[#57524A]">
-                              {app.email} · {app.courseTitle} · {app.experienceLevel}
-                            </p>
-                          </div>
-                          <span className="text-xs capitalize font-medium text-[#8E632D]">{app.status}</span>
-                        </div>
-                        <p className="text-sm text-[#3F3A34]">{app.goals}</p>
-                        <input
-                          type="text"
-                          value={reviewNotes[app.id] ?? app.reviewerNotes ?? ''}
-                          onChange={(e) => setReviewNotes((prev) => ({ ...prev, [app.id]: e.target.value }))}
-                          placeholder="Reviewer note (visible to applicant)"
-                          className="w-full px-3.5 py-2 bg-[#FAF7F2] border border-[#E4DCD0] rounded-lg text-xs text-[#1A1917]"
-                        />
-                        <div className="flex flex-wrap gap-2">
+              {tab === 'applications' && (() => {
+                const visibleApps = applications.filter(
+                  (a) => appFilter === 'all' || a.status === appFilter
+                );
+                return (
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <h2 className="font-display text-xl font-semibold text-[#1A1917]">Enrolment Applications</h2>
+                      <div className="inline-flex bg-[#F3EDE2] border border-[#E4DCD0] rounded-lg p-1 text-xs">
+                        {(['all', 'pending', 'approved', 'rejected'] as const).map((status) => (
                           <button
-                            onClick={() => void handleReviewApplication(app, 'approved')}
-                            className="px-4 py-2 bg-[#1A1917] text-[#FAF7F2] hover:bg-[#8E632D] text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                            key={status}
+                            type="button"
+                            onClick={() => setAppFilter(status)}
+                            className={`px-3 py-1 rounded-md capitalize cursor-pointer transition-colors ${
+                              appFilter === status
+                                ? 'bg-[#FFFFFF] text-[#1A1917] font-semibold shadow-xs'
+                                : 'text-[#57524A] hover:text-[#1A1917]'
+                            }`}
                           >
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            Approve & Enrol
+                            {status}
                           </button>
-                          <button
-                            onClick={() => void handleReviewApplication(app, 'rejected')}
-                            className="px-4 py-2 border border-[#E4DCD0] text-xs text-red-700 hover:border-red-300 rounded-lg inline-flex items-center gap-1.5 cursor-pointer"
-                          >
-                            <XCircle className="w-3.5 h-3.5" />
-                            Decline
-                          </button>
-                        </div>
+                        ))}
                       </div>
-                    ))
-                  )}
-                </div>
-              )}
+                    </div>
+                    {visibleApps.length === 0 ? (
+                      <p className="text-sm text-[#57524A]">
+                        {applications.length === 0 ? 'No applications received yet.' : `No ${appFilter} applications found.`}
+                      </p>
+                    ) : (
+                      visibleApps.map((app) => (
+                        <div key={app.id} className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-6 space-y-3">
+                          <div className="flex flex-wrap items-start justify-between gap-2">
+                            <div>
+                              <h3 className="text-base font-semibold text-[#1A1917]">{app.fullName}</h3>
+                              <p className="text-xs text-[#57524A]">
+                                {app.email} · {app.courseTitle} · {app.experienceLevel}
+                              </p>
+                            </div>
+                            <span className="text-xs capitalize font-medium text-[#8E632D]">{app.status}</span>
+                          </div>
+                          <p className="text-sm text-[#3F3A34]">{app.goals}</p>
+                          <input
+                            type="text"
+                            value={reviewNotes[app.id] ?? app.reviewerNotes ?? ''}
+                            onChange={(e) => setReviewNotes((prev) => ({ ...prev, [app.id]: e.target.value }))}
+                            placeholder="Reviewer note (visible to applicant)"
+                            className="w-full px-3.5 py-2 bg-[#FAF7F2] border border-[#E4DCD0] rounded-lg text-xs text-[#1A1917]"
+                          />
+                          <div className="flex flex-wrap gap-2">
+                            <button
+                              onClick={() => void handleReviewApplication(app, 'approved')}
+                              className="px-4 py-2 bg-[#1A1917] text-[#FAF7F2] hover:bg-[#8E632D] text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                            >
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              Approve & Enrol
+                            </button>
+                            <button
+                              onClick={() => void handleReviewApplication(app, 'rejected')}
+                              className="px-4 py-2 border border-[#E4DCD0] text-xs text-red-700 hover:border-red-300 rounded-lg inline-flex items-center gap-1.5 cursor-pointer"
+                            >
+                              <XCircle className="w-3.5 h-3.5" />
+                              Decline
+                            </button>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                );
+              })()}
 
-              {tab === 'students' && (
-                <div className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-6 overflow-x-auto">
-                  <h2 className="font-display text-lg font-semibold text-[#1A1917] mb-4">Student Roster</h2>
-                  <table className="w-full text-sm text-left">
-                    <thead className="text-xs text-[#787166] border-b border-[#E4DCD0]">
-                      <tr>
-                        <th className="py-2 pr-4 font-medium">Name</th>
-                        <th className="py-2 pr-4 font-medium">Email</th>
-                        <th className="py-2 font-medium">Enrolment</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#E4DCD0]">
-                      {students.map((s) => (
-                        <tr key={s.uid}>
-                          <td className="py-3 pr-4 text-xs text-[#1A1917]">{s.displayName}</td>
-                          <td className="py-3 pr-4 text-xs text-[#57524A]">{s.email}</td>
-                          <td className="py-3 text-xs text-[#8E632D] font-medium capitalize">{s.enrolmentStatus}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+              {tab === 'students' && (() => {
+                const q = studentSearch.trim().toLowerCase();
+                const visibleStudents = students.filter((s) => {
+                  const statusOk = studentStatusFilter === 'all' || s.enrolmentStatus === studentStatusFilter;
+                  const textOk =
+                    !q ||
+                    s.displayName.toLowerCase().includes(q) ||
+                    s.email.toLowerCase().includes(q);
+                  return statusOk && textOk;
+                });
+                return (
+                  <div className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-6 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <h2 className="font-display text-lg font-semibold text-[#1A1917]">
+                        Student Roster ({visibleStudents.length})
+                      </h2>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <div className="relative">
+                          <Search className="w-3.5 h-3.5 text-[#787166] absolute left-3 top-1/2 -translate-y-1/2" />
+                          <input
+                            type="search"
+                            value={studentSearch}
+                            onChange={(e) => setStudentSearch(e.target.value)}
+                            placeholder="Search name or email..."
+                            className="pl-8 pr-3 py-1.5 bg-[#FAF7F2] border border-[#E4DCD0] rounded-lg text-xs text-[#1A1917] w-52"
+                          />
+                        </div>
+                        <select
+                          value={studentStatusFilter}
+                          onChange={(e) =>
+                            setStudentStatusFilter(e.target.value as 'all' | 'approved' | 'pending' | 'none')
+                          }
+                          className="px-3 py-1.5 bg-[#FAF7F2] border border-[#E4DCD0] rounded-lg text-xs text-[#1A1917]"
+                        >
+                          <option value="all">All statuses</option>
+                          <option value="approved">Approved</option>
+                          <option value="pending">Pending</option>
+                          <option value="none">Not enrolled</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm text-left">
+                        <thead className="text-xs text-[#787166] border-b border-[#E4DCD0]">
+                          <tr>
+                            <th className="py-2 pr-4 font-medium">Name</th>
+                            <th className="py-2 pr-4 font-medium">Email</th>
+                            <th className="py-2 pr-4 font-medium">Phone</th>
+                            <th className="py-2 font-medium">Enrolment</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#E4DCD0]">
+                          {visibleStudents.length === 0 ? (
+                            <tr>
+                              <td colSpan={4} className="py-6 text-xs text-[#57524A] text-center">
+                                No matching accounts found.
+                              </td>
+                            </tr>
+                          ) : (
+                            visibleStudents.map((s) => (
+                              <tr key={s.uid}>
+                                <td className="py-3 pr-4 text-xs font-medium text-[#1A1917]">{s.displayName}</td>
+                                <td className="py-3 pr-4 text-xs text-[#57524A]">{s.email}</td>
+                                <td className="py-3 pr-4 text-xs text-[#787166] font-mono tabular-nums">
+                                  {s.phone || '—'}
+                                </td>
+                                <td className="py-3 text-xs text-[#8E632D] font-medium capitalize">
+                                  {s.enrolmentStatus}
+                                </td>
+                              </tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                );
+              })()}
 
-              {tab === 'submissions' && (
+              {tab === 'submissions' && (() => {
+                const visibleSubs = submissions.filter(
+                  (s) => subStatusFilter === 'all' || s.status === subStatusFilter
+                );
+                return (
                 <div className="space-y-6">
                   <div className="space-y-4">
-                    <h2 className="font-display text-xl font-semibold text-[#1A1917]">Practical DAW Submissions</h2>
-                    {submissions.length === 0 ? (
-                      <p className="text-sm text-[#57524A]">No practical submissions yet.</p>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <h2 className="font-display text-xl font-semibold text-[#1A1917]">Practical DAW Submissions</h2>
+                      <div className="inline-flex bg-[#F3EDE2] border border-[#E4DCD0] rounded-lg p-1 text-xs">
+                        {(
+                          [
+                            { id: 'all', label: 'All' },
+                            { id: 'submitted', label: 'Awaiting Review' },
+                            { id: 'passed', label: 'Passed' },
+                            { id: 'revision_requested', label: 'Revision' },
+                          ] as const
+                        ).map((f) => (
+                          <button
+                            key={f.id}
+                            type="button"
+                            onClick={() => setSubStatusFilter(f.id)}
+                            className={`px-3 py-1 rounded-md cursor-pointer transition-colors ${
+                              subStatusFilter === f.id
+                                ? 'bg-[#FFFFFF] text-[#1A1917] font-semibold shadow-xs'
+                                : 'text-[#57524A] hover:text-[#1A1917]'
+                            }`}
+                          >
+                            {f.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    {visibleSubs.length === 0 ? (
+                      <p className="text-sm text-[#57524A]">
+                        {submissions.length === 0 ? 'No practical submissions yet.' : 'No submissions match this filter.'}
+                      </p>
                     ) : (
-                      submissions.map((sub) => (
+                      visibleSubs.map((sub) => (
                         <div key={sub.id} className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-5 space-y-3">
                           <div className="flex items-center justify-between">
                             <div>
@@ -521,7 +650,8 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (route: AppRoute) =
                     )}
                   </div>
                 </div>
-              )}
+                );
+              })()}
 
               {tab === 'certificates' && (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

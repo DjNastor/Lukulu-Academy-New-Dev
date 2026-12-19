@@ -52,13 +52,13 @@ const STUDENT_RECEIVES = [
   },
   {
     icon: Layers,
-    title: 'Guided Practical Exercises',
-    body: 'Hands-on briefs with step-by-step instructions and live state-verified checklists (e.g., M02 Afro House beat).',
+    title: 'M01–M08 Studio & Business Labs',
+    body: 'Hands-on DAW briefs with live diagnostic checks plus interactive Split Sheet, Release Plan, and SA CMO Royalty simulators.',
   },
   {
     icon: TrendingUp,
-    title: 'Assignments & Progress Tracking',
-    body: 'Quizzes, written responses, cloud project saves, instructor feedback, and module progress records.',
+    title: 'Assignments, Classroom & Progress',
+    body: 'Quizzes, cloud project saves, optional Google Classroom sync, instructor feedback, and completion records.',
   },
 ];
 
@@ -203,6 +203,12 @@ export function HomePage({ onNavigate, onSelectTier }: HomePageProps) {
                   className="text-sm font-medium text-[#57524A] hover:text-[#1A1917] cursor-pointer pt-3"
                 >
                   Try DAW Simulator
+                </button>
+                <button
+                  onClick={() => onSelectTier('fl-studio-production')}
+                  className="text-sm font-medium text-[#57524A] hover:text-[#1A1917] cursor-pointer pt-3"
+                >
+                  Apply for Track
                 </button>
               </div>
             </div>

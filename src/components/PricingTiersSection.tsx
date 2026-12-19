@@ -7,13 +7,13 @@ interface PricingTiersSectionProps {
 }
 
 const COMPARISON_ROWS: { label: string; prod: boolean; master: boolean; biz: boolean }[] = [
-  { label: 'FL Studio Production (4 modules · 13 lessons)', prod: true, master: true, biz: false },
-  { label: 'Lukulu DAW Simulator, Shortcuts & Chord Stamps', prod: true, master: true, biz: false },
-  { label: '10-Step Workflow & Shortcuts PDF Guides', prod: true, master: true, biz: false },
-  { label: 'Cloud Project Saves & Stereo WAV Export', prod: true, master: true, biz: false },
-  { label: 'Music Business Curriculum (4 modules)', prod: false, master: true, biz: true },
-  { label: 'Split Sheet & 4-Week Release Checklists', prod: false, master: true, biz: true },
-  { label: 'Instructor Feedback & Certificate Eligibility', prod: true, master: true, biz: true },
+  { label: 'FL Studio Production (4 modules · 10 guided lessons)', prod: true, master: true, biz: false },
+  { label: 'Lukulu DAW Simulator & M01–M08 Guided Studio Labs', prod: true, master: true, biz: false },
+  { label: '10-Step Workflow & Windows/Mac Shortcuts PDF Guides', prod: true, master: true, biz: false },
+  { label: 'Cloud Project Saves, Stem Mixer & Stereo WAV Export', prod: true, master: true, biz: false },
+  { label: 'Music Business Curriculum (4 modules · 7 guided lessons)', prod: false, master: true, biz: true },
+  { label: 'Split Sheet, Release Plan & SA CMO Royalty Simulators', prod: false, master: true, biz: true },
+  { label: 'Instructor Feedback, Google Classroom & Certificate Eligibility', prod: true, master: true, biz: true },
   { label: 'Unified Production-to-Release Savings (Save R2,000)', prod: false, master: true, biz: false },
 ];
 
@@ -49,7 +49,7 @@ export function PricingTiersSection({ onSelectTier }: PricingTiersSectionProps) 
                     {tier.duration} · {tier.format}
                   </p>
                   {isFeatured && (
-                    <span className="text-[11px] font-semibold text-[#1A1917] bg-[#C9964B] px-2.5 py-0.5 rounded-sm">
+                    <span className="text-[11px] font-semibold tracking-wide text-[#C9964B]">
                       Best Value
                     </span>
                   )}

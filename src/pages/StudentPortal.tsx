@@ -4,6 +4,8 @@ import {
   Bell,
   BookOpen,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   ClipboardList,
   Clock,
   Download,
@@ -25,6 +27,7 @@ import {
   TrendingUp,
   Volume2,
   X,
+  XCircle,
 } from 'lucide-react';
 import {
   addDoc,
@@ -124,6 +127,9 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
   const [writtenAnswer, setWrittenAnswer] = useState('');
   const [quizSubmitting, setQuizSubmitting] = useState(false);
   const [quizFeedback, setQuizFeedback] = useState<string | null>(null);
+  const [quizBreakdown, setQuizBreakdown] = useState<Record<string, { correct: boolean; explanation: string }> | null>(
+    null
+  );
 
   // Support form state
   const [supportSubject, setSupportSubject] = useState('');
@@ -241,11 +247,13 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
     if (!user || !isApprovedStudent) return;
     setQuizSubmitting(true);
     setQuizFeedback(null);
+    setQuizBreakdown(null);
 
     let correct = 0;
     let maxScore = Math.max(1, lesson.quiz.length);
     let pct = 0;
     let passed = false;
+    const nextBreakdown: Record<string, { correct: boolean; explanation: string }> = {};
 
     try {
       const apiRes = await fetch('/api/assessments/grade', {
@@ -259,21 +267,28 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
           maxScore: number;
           percent: number;
           passed: boolean;
+          breakdown?: { questionId: string; correct: boolean; explanation: string }[];
         };
         correct = graded.score;
         maxScore = graded.maxScore;
         pct = graded.percent;
         passed = graded.passed;
+        (graded.breakdown || []).forEach((b) => {
+          nextBreakdown[b.questionId] = { correct: b.correct, explanation: b.explanation };
+        });
       } else {
         throw new Error('Server grading unavailable');
       }
     } catch {
       lesson.quiz.forEach((q) => {
-        if (quizAnswers[q.id] === q.correctIndex) correct += 1;
+        const isRight = quizAnswers[q.id] === q.correctIndex;
+        if (isRight) correct += 1;
+        nextBreakdown[q.id] = { correct: isRight, explanation: q.explanation };
       });
       pct = Math.round((correct / maxScore) * 100);
       passed = pct >= 70;
     }
+    setQuizBreakdown(nextBreakdown);
 
     const id = makeSafeId('att');
     const path = `attempts/${id}`;
@@ -799,61 +814,99 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
           )}
 
           {/* THEORY MODE */}
-          {section === 'theory' && activeLesson && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-4 space-y-3 max-h-[75vh] overflow-y-auto pr-1">
-                {INITIAL_COURSES.map((course) => (
-                  <div key={course.id} className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-4 space-y-3">
-                    <h2 className="font-display text-sm font-semibold text-[#8E632D]">{course.title}</h2>
-                    {course.modules.map((mod) => (
-                      <div key={mod.id} className="space-y-1">
-                        <p className="text-[11px] font-medium text-[#787166]">{mod.title}</p>
-                        {mod.lessons.map((les) => {
-                          const selected = les.id === activeLesson.id;
-                          const done = completedLessonIds.has(les.id);
-                          return (
-                            <button
-                              key={les.id}
-                              onClick={() => {
-                                setSelectedLessonId(les.id);
-                                setQuizAnswers({});
-                                setQuizFeedback(null);
-                              }}
-                              className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left text-xs transition-colors cursor-pointer ${
-                                selected
-                                  ? 'bg-[#F3EDE2] text-[#1A1917] font-semibold'
-                                  : 'text-[#57524A] hover:text-[#1A1917] hover:bg-[#FAF7F2]'
-                              }`}
-                            >
-                              <span className="truncate">{les.title}</span>
-                              {done && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 shrink-0" />}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    ))}
-                  </div>
-                ))}
-              </div>
+          {section === 'theory' && activeLesson && (() => {
+            const activeLessonIndex = allLessons.findIndex((l) => l.id === activeLesson.id);
+            const prevLesson = activeLessonIndex > 0 ? allLessons[activeLessonIndex - 1] : null;
+            const nextInOrder =
+              activeLessonIndex >= 0 && activeLessonIndex < allLessons.length - 1
+                ? allLessons[activeLessonIndex + 1]
+                : null;
+            const selectLesson = (lessonId: string) => {
+              setSelectedLessonId(lessonId);
+              setQuizAnswers({});
+              setQuizFeedback(null);
+              setQuizBreakdown(null);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
 
-              <div className="lg:col-span-8 bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-6 lg:p-8 space-y-6">
-                {!isApprovedStudent ? (
-                  <div className="py-12 text-center space-y-3">
-                    <Lock className="w-8 h-8 text-[#8E632D] mx-auto" />
-                    <h2 className="font-display text-2xl font-semibold text-[#1A1917]">Lesson Locked</h2>
-                    <p className="text-sm text-[#57524A] max-w-md mx-auto">
-                      Full theory notes, key definitions, and graded knowledge checks are reserved for
-                      approved Lukulu Academy students.
-                    </p>
-                    <button
-                      onClick={() => onNavigate('apply')}
-                      className="px-5 py-2.5 bg-[#1A1917] text-[#FAF7F2] hover:bg-[#8E632D] text-sm font-semibold rounded-lg transition-colors cursor-pointer"
-                    >
-                      Apply for Enrolment
-                    </button>
-                  </div>
-                ) : (
-                  <>
+            return (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                {/* Mobile quick lesson switcher */}
+                <div className="lg:hidden bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-4 space-y-2">
+                  <label htmlFor="mobile-lesson-select" className="block text-xs font-semibold text-[#8E632D]">
+                    Jump to Lesson ({completedLessonIds.size}/{allLessons.length} completed)
+                  </label>
+                  <select
+                    id="mobile-lesson-select"
+                    value={activeLesson.id}
+                    onChange={(e) => selectLesson(e.target.value)}
+                    className="w-full px-3 py-2.5 bg-[#FAF7F2] border border-[#E4DCD0] rounded-lg text-xs text-[#1A1917]"
+                  >
+                    {INITIAL_COURSES.map((course) => (
+                      <optgroup key={course.id} label={course.title}>
+                        {course.modules.flatMap((mod) =>
+                          mod.lessons.map((les) => (
+                            <option key={les.id} value={les.id}>
+                              {completedLessonIds.has(les.id) ? '✓ ' : ''}
+                              {les.title}
+                            </option>
+                          ))
+                        )}
+                      </optgroup>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Desktop syllabus tree */}
+                <div className="hidden lg:block lg:col-span-4 space-y-3 max-h-[75vh] overflow-y-auto pr-1">
+                  {INITIAL_COURSES.map((course) => (
+                    <div key={course.id} className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-4 space-y-3">
+                      <h2 className="font-display text-sm font-semibold text-[#8E632D]">{course.title}</h2>
+                      {course.modules.map((mod) => (
+                        <div key={mod.id} className="space-y-1">
+                          <p className="text-[11px] font-medium text-[#787166]">{mod.title}</p>
+                          {mod.lessons.map((les) => {
+                            const selected = les.id === activeLesson.id;
+                            const done = completedLessonIds.has(les.id);
+                            return (
+                              <button
+                                key={les.id}
+                                onClick={() => selectLesson(les.id)}
+                                className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left text-xs transition-colors cursor-pointer ${
+                                  selected
+                                    ? 'bg-[#F3EDE2] text-[#1A1917] font-semibold'
+                                    : 'text-[#57524A] hover:text-[#1A1917] hover:bg-[#FAF7F2]'
+                                }`}
+                              >
+                                <span className="truncate">{les.title}</span>
+                                {done && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 shrink-0" />}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+
+                <div className="lg:col-span-8 bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-6 lg:p-8 space-y-6">
+                  {!isApprovedStudent ? (
+                    <div className="py-12 text-center space-y-3">
+                      <Lock className="w-8 h-8 text-[#8E632D] mx-auto" />
+                      <h2 className="font-display text-2xl font-semibold text-[#1A1917]">Lesson Locked</h2>
+                      <p className="text-sm text-[#57524A] max-w-md mx-auto">
+                        Full theory notes, key definitions, and graded knowledge checks are reserved for
+                        approved Lukulu Academy students.
+                      </p>
+                      <button
+                        onClick={() => onNavigate('apply')}
+                        className="px-5 py-2.5 bg-[#1A1917] text-[#FAF7F2] hover:bg-[#8E632D] text-sm font-semibold rounded-lg transition-colors cursor-pointer"
+                      >
+                        Apply for Enrolment
+                      </button>
+                    </div>
+                  ) : (
+                    <>
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                       <div>
                         <p className="text-xs text-[#787166] mb-1">
@@ -928,37 +981,64 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
                     {/* Assessment Section */}
                     <div className="pt-6 border-t border-[#E4DCD0] space-y-5">
                       <h3 className="font-display text-xl font-semibold text-[#1A1917]">Knowledge Check</h3>
-                      {activeLesson.quiz.map((q, idx) => (
-                        <div key={q.id} className="bg-[#FAF7F2] border border-[#E4DCD0] rounded-lg p-4 space-y-3">
-                          <p className="text-sm font-medium text-[#1A1917]">
-                            {idx + 1}. {q.prompt}
-                          </p>
-                          <div className="space-y-2">
-                            {q.options.map((opt, optIdx) => {
-                              const picked = quizAnswers[q.id] === optIdx;
-                              return (
-                                <label
-                                  key={optIdx}
-                                  className={`flex items-center gap-2.5 px-3 py-2 rounded-md border text-xs cursor-pointer transition-colors ${
-                                    picked
-                                      ? 'bg-[#F5ECE0] border-[#8E632D] text-[#1A1917] font-medium'
-                                      : 'bg-[#FFFFFF] border-[#E4DCD0] text-[#57524A] hover:border-[#B08448]'
-                                  }`}
-                                >
-                                  <input
-                                    type="radio"
-                                    name={q.id}
-                                    checked={picked}
-                                    onChange={() => setQuizAnswers((prev) => ({ ...prev, [q.id]: optIdx }))}
-                                    className="accent-[#8E632D]"
-                                  />
-                                  <span>{opt}</span>
-                                </label>
-                              );
-                            })}
+                      {activeLesson.quiz.map((q, idx) => {
+                        const result = quizBreakdown?.[q.id];
+                        return (
+                          <div key={q.id} className="bg-[#FAF7F2] border border-[#E4DCD0] rounded-lg p-4 space-y-3">
+                            <p className="text-sm font-medium text-[#1A1917]">
+                              {idx + 1}. {q.prompt}
+                            </p>
+                            <div className="space-y-2">
+                              {q.options.map((opt, optIdx) => {
+                                const picked = quizAnswers[q.id] === optIdx;
+                                return (
+                                  <label
+                                    key={optIdx}
+                                    className={`flex items-center gap-2.5 px-3 py-2 rounded-md border text-xs cursor-pointer transition-colors ${
+                                      picked
+                                        ? 'bg-[#F5ECE0] border-[#8E632D] text-[#1A1917] font-medium'
+                                        : 'bg-[#FFFFFF] border-[#E4DCD0] text-[#57524A] hover:border-[#B08448]'
+                                    }`}
+                                  >
+                                    <input
+                                      type="radio"
+                                      name={q.id}
+                                      checked={picked}
+                                      onChange={() => {
+                                        setQuizAnswers((prev) => ({ ...prev, [q.id]: optIdx }));
+                                        setQuizBreakdown(null);
+                                      }}
+                                      className="accent-[#8E632D]"
+                                    />
+                                    <span>{opt}</span>
+                                  </label>
+                                );
+                              })}
+                            </div>
+                            {result && (
+                              <div
+                                className={`flex items-start gap-2 rounded-md px-3 py-2 text-xs border ${
+                                  result.correct
+                                    ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                                    : 'bg-red-50 border-red-200 text-red-900'
+                                }`}
+                              >
+                                {result.correct ? (
+                                  <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                                ) : (
+                                  <XCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
+                                )}
+                                <div>
+                                  <span className="font-semibold">
+                                    {result.correct ? 'Correct: ' : 'Review: '}
+                                  </span>
+                                  <span>{result.explanation}</span>
+                                </div>
+                              </div>
+                            )}
                           </div>
-                        </div>
-                      ))}
+                        );
+                      })}
 
                       {activeLesson.writtenPrompt && (
                         <div>
@@ -1010,12 +1090,34 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
                           </button>
                         )}
                       </div>
+
+                      <div className="pt-4 border-t border-[#E4DCD0] flex items-center justify-between gap-3">
+                        <button
+                          type="button"
+                          disabled={!prevLesson}
+                          onClick={() => prevLesson && selectLesson(prevLesson.id)}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-[#E4DCD0] rounded-lg text-xs font-medium text-[#1A1917] hover:border-[#8E632D] disabled:opacity-40 cursor-pointer disabled:cursor-default"
+                        >
+                          <ChevronLeft className="w-4 h-4" />
+                          Previous Lesson
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!nextInOrder}
+                          onClick={() => nextInOrder && selectLesson(nextInOrder.id)}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FAF7F2] border border-[#E4DCD0] rounded-lg text-xs font-semibold text-[#1A1917] hover:border-[#8E632D] disabled:opacity-40 cursor-pointer disabled:cursor-default"
+                        >
+                          Next Lesson
+                          <ChevronRight className="w-4 h-4" />
+                        </button>
+                      </div>
                     </div>
                   </>
                 )}
               </div>
             </div>
-          )}
+            );
+          })()}
 
           {/* PRACTICAL MODE */}
           {section === 'practical' && (
@@ -1406,8 +1508,15 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
 
           {/* CERTIFICATES */}
           {section === 'certificates' && (
-            <div className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-6">
-              <h2 className="font-display text-lg font-semibold text-[#1A1917] mb-4">Issued Certificates</h2>
+            <div className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-6 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-display text-lg font-semibold text-[#1A1917]">Issued Certificates</h2>
+                  <p className="text-xs text-[#57524A] mt-0.5 tabular-nums">
+                    Readiness: {completedLessonIds.size}/{allLessons.length} lessons completed · {passedPracticals}/{allAssignments.length} studio labs passed
+                  </p>
+                </div>
+              </div>
               {certificates.length === 0 ? (
                 <p className="text-sm text-[#57524A]">
                   No certificates have been issued yet. Complete your course theory assessments and practical submissions to qualify for administrator certification.
@@ -1419,7 +1528,29 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
                       <p className="text-xs font-medium text-[#8E632D]">Lukulu Academy · Lukulu Recordings</p>
                       <h3 className="font-display text-2xl font-semibold text-[#1A1917]">{cert.courseTitle}</h3>
                       <p className="text-sm text-[#3F3A34]">Awarded to {cert.studentName}</p>
-                      <p className="font-mono text-xs text-[#787166]">Code: {cert.certificateCode}</p>
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E4DCD0]">
+                        <p className="font-mono text-xs text-[#787166]">Code: {cert.certificateCode}</p>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            downloadTextFile(
+                              `${cert.certificateCode.toLowerCase()}-certificate.md`,
+                              [
+                                '# Lukulu Academy — Certificate of Completion',
+                                'Parent Brand: Lukulu Recordings',
+                                '',
+                                `**Awarded To:** ${cert.studentName}`,
+                                `**Programme / Course:** ${cert.courseTitle}`,
+                                `**Verification Code:** ${cert.certificateCode}`,
+                              ].join('\n')
+                            )
+                          }
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#CFC4B4] hover:border-[#8E632D] rounded-lg text-xs font-medium text-[#1A1917] cursor-pointer"
+                        >
+                          <Download className="w-3.5 h-3.5 text-[#8E632D]" />
+                          Download Record
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>

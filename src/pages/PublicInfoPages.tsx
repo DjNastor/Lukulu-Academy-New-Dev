@@ -139,10 +139,14 @@ export function CoursesPage({ onNavigate, onSelectTier }: CoursesPageProps) {
                   </div>
                   <div className="flex flex-wrap items-center gap-4">
                     <button
-                      onClick={() => onNavigate('apply')}
+                      onClick={() =>
+                        onSelectTier(
+                          course.category === 'production' ? 'fl-studio-production' : 'music-business'
+                        )
+                      }
                       className="px-5 py-2.5 bg-[#8E632D] text-white text-sm font-semibold rounded-lg hover:bg-[#765022] inline-flex items-center gap-2 cursor-pointer"
                     >
-                      Apply Now
+                      Apply for This Track
                       <ArrowRight className="w-4 h-4" />
                     </button>
                     {course.category === 'production' && (
@@ -196,7 +200,7 @@ export function HowItWorksPage({ onNavigate }: NavProps) {
     {
       num: '03.',
       title: 'Study Theory & Practise in the DAW Simulator',
-      body: 'Learn FL Studio production concepts and music business modules at your own pace. Complete hands-on tasks such as M02 — Rhythm & Drums (Afro House, 2 weeks, 8-bar beat, 70% pass mark).',
+      body: 'Learn FL Studio production concepts and music business modules at your own pace. Complete guided studio labs (M01–M08, including Afro House rhythms, basslines, mixing, and WAV mastering) plus interactive Split Sheet and CMO Royalty simulations.',
     },
     {
       num: '04.',

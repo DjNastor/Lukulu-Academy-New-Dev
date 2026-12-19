@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   createDawPreset,
+  FLAGSHIP_PROGRAMME,
   getAllAssignments,
   getAllLessons,
   INITIAL_COURSES,
@@ -109,6 +110,14 @@ describe('Curriculum & Pricing integrity', () => {
     expect(assignments.length).toBe(8);
     expect(INITIAL_COURSES.length).toBe(2);
 
+    const flCourse = INITIAL_COURSES.find((c) => c.id === 'fl-studio-production');
+    const bizCourse = INITIAL_COURSES.find((c) => c.id === 'music-business');
+    expect(flCourse?.modules.length).toBe(4);
+    expect(flCourse?.modules.reduce((n, m) => n + m.lessons.length, 0)).toBe(10);
+    expect(bizCourse?.modules.length).toBe(4);
+    expect(bizCourse?.modules.reduce((n, m) => n + m.lessons.length, 0)).toBe(7);
+    expect(lessons.length).toBe(17);
+
     lessons.forEach((lesson) => {
       lesson.quiz.forEach((q) => {
         expect(q.correctIndex).toBeGreaterThanOrEqual(0);
@@ -117,11 +126,20 @@ describe('Curriculum & Pricing integrity', () => {
     });
   });
 
-  it('preserves Smart 3-Tier Pricing structure', () => {
+  it('preserves Smart 3-Tier Pricing structure and accurate lesson counts', () => {
     expect(PRICING_TIERS.map((t) => t.id)).toEqual([
       'fl-studio-production',
       'combined-programme',
       'music-business',
     ]);
+    const allPricingCopy = [
+      FLAGSHIP_PROGRAMME.summary,
+      ...FLAGSHIP_PROGRAMME.includes,
+      ...PRICING_TIERS.flatMap((t) => t.includes),
+    ].join(' ');
+    expect(allPricingCopy).not.toContain('13 lessons');
+    expect(allPricingCopy).toContain('10 guided lessons');
+    expect(allPricingCopy).toContain('7 guided lessons');
+    expect(allPricingCopy).toContain('17 lessons');
   });
 });

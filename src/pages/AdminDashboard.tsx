@@ -18,8 +18,10 @@ import {
 import { collection, doc, getDocs, limit, query, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { GoogleClassroomPanel } from '../components/classroom/GoogleClassroomPanel';
 import { LukuluDawStudio } from '../components/daw/LukuluDawStudio';
+import { LukuluBrandMark } from '../components/LukuluBrandMark';
+import { StudioImage } from '../components/StudioImage';
 import { useAuth } from '../context/AuthContext';
-import { INITIAL_COURSES } from '../data/curriculum';
+import { ACADEMY_IMAGES, INITIAL_COURSES } from '../data/curriculum';
 import { db, handleFirestoreError, makeSafeId, OperationType } from '../lib/firebase';
 import type {
   AppRoute,
@@ -269,16 +271,16 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (route: AppRoute) =
 
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-[#1A1917] flex">
-      <aside className="hidden md:flex w-64 shrink-0 flex-col bg-[#F3EDE2] border-r border-[#E4DCD0] sticky top-0 h-screen">
-        <div className="h-16 px-5 flex items-center border-b border-[#E4DCD0]">
+      <aside className="hidden md:flex w-64 shrink-0 flex-col surface-sidebar-warm border-r border-[#E4DCD0] sticky top-0 h-screen">
+        <div className="h-16 px-4 flex items-center border-b border-[#E4DCD0]">
           <button
             onClick={() => onNavigate('home')}
-            className="font-display text-sm font-semibold tracking-wide text-[#8E632D] cursor-pointer"
+            className="inline-flex items-center cursor-pointer"
           >
-            LUKULU ADMIN
+            <LukuluBrandMark size="sm" label="LUKULU ADMIN" labelClassName="text-sm text-[#8E632D]" />
           </button>
         </div>
-        <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
+        <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto workspace-scroll">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -361,30 +363,89 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (route: AppRoute) =
           ) : (
             <>
               {tab === 'overview' && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                  <div className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-6">
-                    <p className="text-xs text-[#57524A]">Pending Applications</p>
-                    <p className="font-mono text-3xl font-semibold text-[#8E632D] mt-1 tabular-nums">
-                      {pendingAppsCount}
-                    </p>
+                <div className="space-y-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <button
+                      type="button"
+                      onClick={() => setTab('applications')}
+                      className="surface-stat-tile card-tactile border border-[#E4DCD0] hover:border-[#CFC4B4] rounded-xl p-6 text-left cursor-pointer"
+                    >
+                      <p className="text-xs text-[#57524A]">Pending Applications</p>
+                      <p className="font-mono text-3xl font-semibold text-[#8E632D] mt-1 tabular-nums">
+                        {pendingAppsCount}
+                      </p>
+                      <p className="text-xs text-[#8E632D] font-medium mt-2">Review queue →</p>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTab('students')}
+                      className="surface-stat-tile card-tactile border border-[#E4DCD0] hover:border-[#CFC4B4] rounded-xl p-6 text-left cursor-pointer"
+                    >
+                      <p className="text-xs text-[#57524A]">Registered Accounts</p>
+                      <p className="font-mono text-3xl font-semibold text-[#1A1917] mt-1 tabular-nums">
+                        {students.length}
+                      </p>
+                      <p className="text-xs text-[#8E632D] font-medium mt-2">Open roster →</p>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTab('submissions')}
+                      className="surface-stat-tile card-tactile border border-[#E4DCD0] hover:border-[#CFC4B4] rounded-xl p-6 text-left cursor-pointer"
+                    >
+                      <p className="text-xs text-[#57524A]">Awaiting Review</p>
+                      <p className="font-mono text-3xl font-semibold text-[#1A1917] mt-1 tabular-nums">
+                        {openSubsCount + pendingWrittenCount}
+                      </p>
+                      <p className="text-xs text-[#8E632D] font-medium mt-2">Grade submissions →</p>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTab('certificates')}
+                      className="surface-stat-tile card-tactile border border-[#E4DCD0] hover:border-[#CFC4B4] rounded-xl p-6 text-left cursor-pointer"
+                    >
+                      <p className="text-xs text-[#57524A]">Certificates Issued</p>
+                      <p className="font-mono text-3xl font-semibold text-[#1A1917] mt-1 tabular-nums">
+                        {certificates.length}
+                      </p>
+                      <p className="text-xs text-[#8E632D] font-medium mt-2">Issue &amp; verify →</p>
+                    </button>
                   </div>
-                  <div className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-6">
-                    <p className="text-xs text-[#57524A]">Registered Accounts</p>
-                    <p className="font-mono text-3xl font-semibold text-[#1A1917] mt-1 tabular-nums">
-                      {students.length}
-                    </p>
-                  </div>
-                  <div className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-6">
-                    <p className="text-xs text-[#57524A]">Submissions Awaiting Review</p>
-                    <p className="font-mono text-3xl font-semibold text-[#1A1917] mt-1 tabular-nums">
-                      {openSubsCount + pendingWrittenCount}
-                    </p>
-                  </div>
-                  <div className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-6">
-                    <p className="text-xs text-[#57524A]">Certificates Issued</p>
-                    <p className="font-mono text-3xl font-semibold text-[#1A1917] mt-1 tabular-nums">
-                      {certificates.length}
-                    </p>
+
+                  <div className="surface-acoustic-banner surface-grain border border-[#E4DCD0] rounded-2xl p-6 lg:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div className="lg:col-span-8 space-y-3">
+                      <p className="text-xs font-semibold text-[#8E632D]">Instructor Workspace</p>
+                      <h2 className="font-display text-2xl font-semibold text-[#1A1917]">
+                        Manage cohorts, Classroom sync, and DAW studio labs
+                      </h2>
+                      <p className="text-sm text-[#57524A] leading-relaxed max-w-xl">
+                        Jump straight to Google Classroom coursework sync or launch the Developer DAW Console to test audio assignments.
+                      </p>
+                      <div className="flex flex-wrap gap-3 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => setTab('classroom')}
+                          className="px-4 py-2 btn-bronze-gradient text-[#FAF7F2] text-xs font-semibold rounded-lg cursor-pointer"
+                        >
+                          Open Google Classroom
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setTab('daw-dev')}
+                          className="px-4 py-2 bg-[#FFFFFF]/85 border border-[#CFC4B4] hover:border-[#8E632D] text-[#1A1917] text-xs font-medium rounded-lg cursor-pointer"
+                        >
+                          Launch DAW Dev Console
+                        </button>
+                      </div>
+                    </div>
+                    <div className="hidden lg:block lg:col-span-4 rounded-xl overflow-hidden border border-[#E4DCD0] surface-paper-card p-1.5 shadow-xs">
+                      <div className="aspect-[16/9] rounded-lg overflow-hidden">
+                        <StudioImage
+                          src={ACADEMY_IMAGES.acousticStudioArt}
+                          alt="Lukulu Academy studio monitors and soundwaves illustration"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
               )}
@@ -658,7 +719,7 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (route: AppRoute) =
                   {isAdmin && (
                     <form
                       onSubmit={handleIssueCertificate}
-                      className="lg:col-span-5 bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-6 space-y-4"
+                      className="lg:col-span-5 surface-paper-card border border-[#E4DCD0] rounded-2xl p-6 space-y-4"
                     >
                       <h2 className="font-display text-lg font-semibold text-[#1A1917]">Issue New Certificate</h2>
                       <div>
@@ -693,7 +754,7 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (route: AppRoute) =
                       <button
                         type="submit"
                         disabled={!certStudentUid}
-                        className="w-full py-2.5 bg-[#1A1917] text-[#FAF7F2] hover:bg-[#8E632D] text-xs font-semibold rounded-lg disabled:opacity-50 transition-colors cursor-pointer"
+                        className="w-full py-2.5 btn-bronze-gradient text-[#FAF7F2] text-xs font-semibold rounded-lg disabled:opacity-50 cursor-pointer"
                       >
                         Issue Certificate
                       </button>
@@ -701,23 +762,29 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (route: AppRoute) =
                   )}
 
                   <div
-                    className={`${isAdmin ? 'lg:col-span-7' : 'lg:col-span-12'} bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-6`}
+                    className={`${isAdmin ? 'lg:col-span-7' : 'lg:col-span-12'} surface-paper-card border border-[#E4DCD0] rounded-2xl p-6`}
                   >
                     <h2 className="font-display text-lg font-semibold text-[#1A1917] mb-4">Issued Certificates</h2>
                     {certificates.length === 0 ? (
-                      <p className="text-sm text-[#57524A]">No certificates issued yet.</p>
+                      <div className="surface-warm-band surface-grain border border-[#E4DCD0] rounded-xl p-5 flex items-center gap-4">
+                        <LukuluBrandMark size="md" showWordmark={false} />
+                        <p className="text-sm text-[#57524A]">No certificates issued yet.</p>
+                      </div>
                     ) : (
                       <div className="space-y-3">
                         {certificates.map((c) => (
                           <div
                             key={c.id}
-                            className="bg-[#FAF7F2] border border-[#E4DCD0] rounded-lg p-4 flex items-center justify-between"
+                            className="surface-certificate surface-grain border border-[#B08448]/60 rounded-xl p-4 flex items-center justify-between gap-3"
                           >
-                            <div>
-                              <p className="text-sm font-semibold text-[#1A1917]">{c.studentName}</p>
-                              <p className="text-xs text-[#57524A]">{c.courseTitle}</p>
+                            <div className="flex items-center gap-3 min-w-0">
+                              <LukuluBrandMark size="md" showWordmark={false} />
+                              <div className="min-w-0">
+                                <p className="text-sm font-semibold text-[#1A1917] truncate">{c.studentName}</p>
+                                <p className="text-xs text-[#57524A] truncate">{c.courseTitle}</p>
+                              </div>
                             </div>
-                            <span className="font-mono text-xs text-[#8E632D]">{c.certificateCode}</span>
+                            <span className="font-mono text-xs text-[#8E632D] shrink-0">{c.certificateCode}</span>
                           </div>
                         ))}
                       </div>

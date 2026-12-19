@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import type { AppRoute } from '../types/academy';
+import { LukuluBrandMark } from './LukuluBrandMark';
 
 interface PublicHeaderProps {
   activeRoute: AppRoute;
@@ -28,12 +29,15 @@ export function PublicHeader({ activeRoute, onNavigate }: PublicHeaderProps) {
   return (
     <header className="sticky top-0 z-40 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#E4DCD0]">
       <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
-        {/* Zone 1: Single text wordmark */}
+        {/* Zone 1: Brand lockup */}
         <button
           onClick={() => go('home')}
-          className="font-display text-lg font-semibold tracking-wide text-[#1A1917] hover:text-[#8E632D] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="group inline-flex items-center whitespace-nowrap shrink-0 cursor-pointer"
         >
-          LUKULU ACADEMY
+          <LukuluBrandMark
+            size="sm"
+            labelClassName="text-base lg:text-lg text-[#1A1917] group-hover:text-[#8E632D] transition-colors"
+          />
         </button>
 
         {/* Zone 2: 5 concise single-line text links */}

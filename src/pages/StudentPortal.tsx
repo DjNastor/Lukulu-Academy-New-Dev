@@ -45,8 +45,11 @@ import {
 import { MusicBusinessLabs } from '../components/business/MusicBusinessLabs';
 import { GoogleClassroomPanel } from '../components/classroom/GoogleClassroomPanel';
 import { LukuluDawStudio } from '../components/daw/LukuluDawStudio';
+import { LukuluBrandMark } from '../components/LukuluBrandMark';
+import { StudioImage } from '../components/StudioImage';
 import { useAuth } from '../context/AuthContext';
 import {
+  ACADEMY_IMAGES,
   createDawPreset,
   FLAGSHIP_PROGRAMME,
   getAllAssignments,
@@ -74,22 +77,26 @@ interface StudentPortalProps {
   onNavigate: (route: AppRoute) => void;
 }
 
-const PORTAL_NAV: { id: PortalSection; label: string; icon: typeof LayoutDashboard }[] = [
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'courses', label: 'My Courses', icon: BookOpen },
-  { id: 'theory', label: 'Theory Mode', icon: Music },
-  { id: 'practical', label: 'Practical Mode', icon: Sliders },
-  { id: 'daw', label: 'DAW Simulator', icon: Play },
-  { id: 'classroom', label: 'Google Classroom', icon: GraduationCap },
-  { id: 'assignments', label: 'My Assignments', icon: ClipboardList },
-  { id: 'projects', label: 'My Projects', icon: FolderOpen },
-  { id: 'progress', label: 'My Progress', icon: TrendingUp },
-  { id: 'resources', label: 'Learning Resources', icon: FileText },
-  { id: 'announcements', label: 'Announcements', icon: Bell },
-  { id: 'certificates', label: 'Certificates', icon: Award },
-  { id: 'support', label: 'Support', icon: HelpCircle },
-  { id: 'settings', label: 'Profile & Settings', icon: Settings },
+type NavGroup = 'Learning' | 'Studio & Records' | 'Library & Account';
+
+const PORTAL_NAV: { id: PortalSection; label: string; group: NavGroup; icon: typeof LayoutDashboard }[] = [
+  { id: 'dashboard', label: 'Dashboard', group: 'Learning', icon: LayoutDashboard },
+  { id: 'courses', label: 'My Courses', group: 'Learning', icon: BookOpen },
+  { id: 'theory', label: 'Theory Mode', group: 'Learning', icon: Music },
+  { id: 'practical', label: 'Practical Mode', group: 'Learning', icon: Sliders },
+  { id: 'daw', label: 'DAW Simulator', group: 'Studio & Records', icon: Play },
+  { id: 'classroom', label: 'Google Classroom', group: 'Studio & Records', icon: GraduationCap },
+  { id: 'assignments', label: 'My Assignments', group: 'Studio & Records', icon: ClipboardList },
+  { id: 'projects', label: 'My Projects', group: 'Studio & Records', icon: FolderOpen },
+  { id: 'progress', label: 'My Progress', group: 'Studio & Records', icon: TrendingUp },
+  { id: 'resources', label: 'Learning Resources', group: 'Library & Account', icon: FileText },
+  { id: 'announcements', label: 'Announcements', group: 'Library & Account', icon: Bell },
+  { id: 'certificates', label: 'Certificates', group: 'Library & Account', icon: Award },
+  { id: 'support', label: 'Support', group: 'Library & Account', icon: HelpCircle },
+  { id: 'settings', label: 'Profile & Settings', group: 'Library & Account', icon: Settings },
 ];
+
+const NAV_GROUPS: NavGroup[] = ['Learning', 'Studio & Records', 'Library & Account'];
 
 export function StudentPortal({ onNavigate }: StudentPortalProps) {
   const {
@@ -485,41 +492,51 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-[#1A1917] flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex w-64 shrink-0 flex-col bg-[#F3EDE2] border-r border-[#E4DCD0] sticky top-0 h-screen">
-        <div className="h-16 px-5 flex items-center border-b border-[#E4DCD0]">
+      <aside className="hidden lg:flex w-64 shrink-0 flex-col surface-sidebar-warm border-r border-[#E4DCD0] sticky top-0 h-screen">
+        <div className="h-16 px-4 flex items-center border-b border-[#E4DCD0]">
           <button
             onClick={() => onNavigate('home')}
-            className="font-display text-sm font-semibold tracking-wide text-[#1A1917] hover:text-[#8E632D] transition-colors cursor-pointer"
+            className="group inline-flex items-center cursor-pointer"
           >
-            LUKULU ACADEMY
+            <LukuluBrandMark
+              size="sm"
+              labelClassName="text-sm text-[#1A1917] group-hover:text-[#8E632D] transition-colors"
+            />
           </button>
         </div>
 
-        <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
-          {PORTAL_NAV.map((item) => {
-            const Icon = item.icon;
-            const active = section === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => {
-                  if (item.id === 'daw') {
-                    setSelectedProject(null);
-                    setSelectedAssignment(allAssignments[0] || null);
-                  }
-                  setSection(item.id);
-                }}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-[#FFFFFF] text-[#8E632D] border border-[#E4DCD0] shadow-xs'
-                    : 'text-[#57524A] hover:text-[#1A1917] hover:bg-[#FFFFFF]/60'
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span className="truncate">{item.label}</span>
-              </button>
-            );
-          })}
+        <nav className="flex-1 p-3 space-y-4 overflow-y-auto workspace-scroll">
+          {NAV_GROUPS.map((groupName) => (
+            <div key={groupName} className="space-y-0.5">
+              <p className="px-3.5 pb-1 text-[11px] font-semibold text-[#7A7368] tracking-wide">
+                {groupName}
+              </p>
+              {PORTAL_NAV.filter((item) => item.group === groupName).map((item) => {
+                const Icon = item.icon;
+                const active = section === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => {
+                      if (item.id === 'daw') {
+                        setSelectedProject(null);
+                        setSelectedAssignment(allAssignments[0] || null);
+                      }
+                      setSection(item.id);
+                    }}
+                    className={`w-full flex items-center gap-3 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[#FFFFFF] text-[#8E632D] border border-[#E4DCD0] shadow-xs'
+                        : 'text-[#57524A] hover:text-[#1A1917] hover:bg-[#FFFFFF]/65'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span className="truncate">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         <div className="p-3 border-t border-[#E4DCD0] space-y-1">
@@ -548,39 +565,46 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
       {/* Mobile Sidebar Drawer */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="fixed inset-0 bg-[#1A1917]/40" onClick={() => setSidebarOpen(false)} />
-          <div className="relative w-64 max-w-[82vw] bg-[#F3EDE2] border-r border-[#E4DCD0] flex flex-col h-full">
-            <div className="h-16 px-5 flex items-center justify-between border-b border-[#E4DCD0]">
-              <span className="font-display text-sm font-semibold text-[#1A1917]">Student Hub</span>
+          <div className="fixed inset-0 bg-[#1A1917]/40 backdrop-blur-xs" onClick={() => setSidebarOpen(false)} />
+          <div className="relative w-64 max-w-[82vw] surface-sidebar-warm border-r border-[#E4DCD0] flex flex-col h-full">
+            <div className="h-16 px-4 flex items-center justify-between border-b border-[#E4DCD0]">
+              <LukuluBrandMark size="sm" label="Student Hub" labelClassName="text-sm text-[#1A1917]" />
               <button onClick={() => setSidebarOpen(false)} className="p-1 text-[#57524A]" aria-label="Close menu">
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
-              {PORTAL_NAV.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => {
-                      if (item.id === 'daw') {
-                        setSelectedProject(null);
-                        setSelectedAssignment(allAssignments[0] || null);
-                      }
-                      setSection(item.id);
-                      setSidebarOpen(false);
-                    }}
-                    className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium ${
-                      section === item.id
-                        ? 'bg-[#FFFFFF] text-[#8E632D] border border-[#E4DCD0]'
-                        : 'text-[#57524A]'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4" />
-                    {item.label}
-                  </button>
-                );
-              })}
+            <nav className="flex-1 p-3 space-y-4 overflow-y-auto workspace-scroll">
+              {NAV_GROUPS.map((groupName) => (
+                <div key={groupName} className="space-y-0.5">
+                  <p className="px-3.5 pb-1 text-[11px] font-semibold text-[#7A7368] tracking-wide">
+                    {groupName}
+                  </p>
+                  {PORTAL_NAV.filter((item) => item.group === groupName).map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <button
+                        key={item.id}
+                        onClick={() => {
+                          if (item.id === 'daw') {
+                            setSelectedProject(null);
+                            setSelectedAssignment(allAssignments[0] || null);
+                          }
+                          setSection(item.id);
+                          setSidebarOpen(false);
+                        }}
+                        className={`w-full flex items-center gap-3 px-3.5 py-2 rounded-lg text-sm font-medium ${
+                          section === item.id
+                            ? 'bg-[#FFFFFF] text-[#8E632D] border border-[#E4DCD0] shadow-xs'
+                            : 'text-[#57524A]'
+                        }`}
+                      >
+                        <Icon className="w-4 h-4" />
+                        {item.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
             </nav>
             <div className="p-3 border-t border-[#E4DCD0] space-y-1">
               {isInstructor && (
@@ -661,53 +685,73 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
           {section === 'dashboard' && (
             <div className="space-y-8">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-5">
+                <div className="surface-stat-tile card-tactile border border-[#E4DCD0] rounded-xl p-5">
                   <p className="text-xs text-[#57524A] mb-1">Overall Progress</p>
                   <p className="font-mono text-3xl font-semibold text-[#1A1917] tabular-nums">{overallPercent}%</p>
                   <div className="mt-3 h-1.5 bg-[#F3EDE2] rounded-full overflow-hidden">
                     <div className="h-full bg-[#8E632D]" style={{ width: `${overallPercent}%` }} />
                   </div>
                 </div>
-                <div className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-5">
+                <button
+                  type="button"
+                  onClick={() => setSection('theory')}
+                  className="surface-stat-tile card-tactile border border-[#E4DCD0] hover:border-[#CFC4B4] rounded-xl p-5 text-left cursor-pointer"
+                >
                   <p className="text-xs text-[#57524A] mb-1">Theory Lessons</p>
                   <p className="font-mono text-3xl font-semibold text-[#1A1917] tabular-nums">
                     {completedLessonIds.size}/{allLessons.length}
                   </p>
-                  <p className="text-xs text-[#787166] mt-2">Completed lessons</p>
-                </div>
-                <div className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-5">
+                  <p className="text-xs text-[#8E632D] font-medium mt-2">Open Theory Mode →</p>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSection('assignments')}
+                  className="surface-stat-tile card-tactile border border-[#E4DCD0] hover:border-[#CFC4B4] rounded-xl p-5 text-left cursor-pointer"
+                >
                   <p className="text-xs text-[#57524A] mb-1">Assignments</p>
                   <p className="font-mono text-3xl font-semibold text-[#1A1917] tabular-nums">
                     {submittedPracticals}/{allAssignments.length}
                   </p>
-                  <p className="text-xs text-[#787166] mt-2">Submitted studio exercises</p>
-                </div>
-                <div className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-5">
+                  <p className="text-xs text-[#8E632D] font-medium mt-2">View Assignments →</p>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSection('projects')}
+                  className="surface-stat-tile card-tactile border border-[#E4DCD0] hover:border-[#CFC4B4] rounded-xl p-5 text-left cursor-pointer"
+                >
                   <p className="text-xs text-[#57524A] mb-1">Saved DAW Projects</p>
                   <p className="font-mono text-3xl font-semibold text-[#1A1917] tabular-nums">{projects.length}</p>
-                  <button
-                    onClick={() => setSection('projects')}
-                    className="text-xs text-[#8E632D] hover:underline mt-2 cursor-pointer"
-                  >
-                    Open My Projects
-                  </button>
-                </div>
+                  <p className="text-xs text-[#8E632D] font-medium mt-2">Open My Projects →</p>
+                </button>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-6 space-y-4">
-                  <p className="text-xs font-medium text-[#8E632D]">Continue Learning</p>
-                  <h2 className="font-display text-2xl font-semibold text-[#1A1917]">
-                    {nextLesson ? nextLesson.title : 'All lessons completed'}
-                  </h2>
-                  <p className="text-sm text-[#57524A] leading-relaxed">{nextLesson?.intro}</p>
-                  <div className="flex flex-wrap gap-3 pt-2">
+                <div className="lg:col-span-7 surface-acoustic-banner surface-grain border border-[#E4DCD0] rounded-2xl p-6 lg:p-7 flex flex-col justify-between gap-5 shadow-xs">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-5">
+                    <div className="space-y-3 min-w-0">
+                      <p className="text-xs font-semibold text-[#8E632D]">Continue Learning</p>
+                      <h2 className="font-display text-2xl font-semibold text-[#1A1917]">
+                        {nextLesson ? nextLesson.title : 'All lessons completed'}
+                      </h2>
+                      <p className="text-sm text-[#57524A] leading-relaxed">{nextLesson?.intro}</p>
+                    </div>
+                    <div className="hidden sm:block w-44 shrink-0 rounded-xl overflow-hidden border border-[#E4DCD0] bg-[#141311] p-1 shadow-xs">
+                      <div className="aspect-[3/2] rounded-lg overflow-hidden">
+                        <StudioImage
+                          src={ACADEMY_IMAGES.afrohouseArt}
+                          alt="Lukulu Recordings Afrohouse producer welcome illustration"
+                          className="w-full h-full object-cover object-top"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-3 pt-1">
                     <button
                       onClick={() => {
                         if (nextLesson) setSelectedLessonId(nextLesson.id);
                         setSection('theory');
                       }}
-                      className="px-5 py-2.5 bg-[#1A1917] text-[#FAF7F2] hover:bg-[#8E632D] text-sm font-semibold rounded-lg transition-colors cursor-pointer"
+                      className="px-5 py-2.5 btn-bronze-gradient text-[#FAF7F2] text-sm font-semibold rounded-lg cursor-pointer"
                     >
                       Open Next Lesson
                     </button>
@@ -717,14 +761,14 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
                         setSelectedAssignment(allAssignments[0] || null);
                         setSection('daw');
                       }}
-                      className="px-5 py-2.5 border border-[#E4DCD0] text-[#1A1917] hover:border-[#8E632D] text-sm font-medium rounded-lg transition-colors cursor-pointer"
+                      className="px-5 py-2.5 bg-[#FFFFFF]/80 border border-[#CFC4B4] text-[#1A1917] hover:border-[#8E632D] text-sm font-medium rounded-lg transition-colors cursor-pointer"
                     >
                       Launch DAW Simulator
                     </button>
                   </div>
                 </div>
 
-                <div className="lg:col-span-5 bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-6">
+                <div className="lg:col-span-5 surface-paper-card border border-[#E4DCD0] rounded-2xl p-6 shadow-xs">
                   <div className="flex items-center justify-between mb-4">
                     <h2 className="font-display text-base font-semibold text-[#1A1917]">Recent Activity</h2>
                     <button
@@ -758,12 +802,12 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
           {/* MY COURSES */}
           {section === 'courses' && (
             <div className="space-y-6">
-              <div className="bg-[#F3EDE2] border border-[#E4DCD0] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="surface-warm-band surface-grain border border-[#E4DCD0] rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs font-medium text-[#8E632D] mb-0.5">Combined Flagship Programme</p>
-                  <h2 className="font-display text-lg font-semibold text-[#1A1917]">{FLAGSHIP_PROGRAMME.title}</h2>
+                  <p className="text-xs font-semibold text-[#8E632D] mb-0.5">Combined Flagship Programme</p>
+                  <h2 className="font-display text-xl font-semibold text-[#1A1917]">{FLAGSHIP_PROGRAMME.title}</h2>
                 </div>
-                <p className="text-xs text-[#57524A]">
+                <p className="text-xs text-[#57524A] whitespace-nowrap shrink-0">
                   {FLAGSHIP_PROGRAMME.duration} · {FLAGSHIP_PROGRAMME.format}
                 </p>
               </div>
@@ -772,39 +816,58 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
                   const courseLessons = allLessons.filter((l) => l.courseId === course.id);
                   const doneCount = courseLessons.filter((l) => completedLessonIds.has(l.id)).length;
                   const pct = Math.round((doneCount / Math.max(1, courseLessons.length)) * 100);
+                  const artSrc =
+                    course.id === 'fl-studio-production'
+                      ? ACADEMY_IMAGES.afrohouseArt
+                      : ACADEMY_IMAGES.musicRightsArt;
                   return (
-                    <div key={course.id} className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-6 space-y-4">
-                      <div className="flex items-start justify-between gap-4">
-                        <div>
-                          <p className="text-xs text-[#57524A] mb-1">
-                            {course.level} · {course.durationLabel}
-                          </p>
-                          <h2 className="font-display text-2xl font-semibold text-[#1A1917]">{course.title}</h2>
+                    <div key={course.id} className="surface-paper-card card-tactile border border-[#E4DCD0] rounded-2xl overflow-hidden flex flex-col">
+                      <div
+                        className={`aspect-[16/7] border-b border-[#E4DCD0] overflow-hidden ${
+                          course.id === 'fl-studio-production' ? 'bg-[#141311]' : 'bg-[#FAF7F2]'
+                        }`}
+                      >
+                        <StudioImage
+                          src={artSrc}
+                          alt={`${course.title} illustration`}
+                          className={`w-full h-full object-cover ${
+                            course.id === 'fl-studio-production' ? 'object-top' : ''
+                          }`}
+                        />
+                      </div>
+                      <div className="p-6 space-y-4 flex-1 flex flex-col">
+                        <div className="flex items-start justify-between gap-4">
+                          <div>
+                            <p className="text-xs text-[#57524A] mb-1">
+                              {course.level} · {course.durationLabel}
+                            </p>
+                            <h2 className="font-display text-2xl font-semibold text-[#1A1917]">{course.title}</h2>
+                          </div>
+                          <span className="font-mono text-sm font-medium text-[#8E632D] tabular-nums">{pct}%</span>
                         </div>
-                        <span className="font-mono text-sm font-medium text-[#8E632D] tabular-nums">{pct}%</span>
-                      </div>
-                      <p className="text-sm text-[#57524A] leading-relaxed">{course.summary}</p>
-                      <div className="h-1.5 bg-[#F3EDE2] rounded-full overflow-hidden">
-                        <div className="h-full bg-[#8E632D]" style={{ width: `${pct}%` }} />
-                      </div>
-                      <div className="flex flex-wrap gap-3 pt-2">
-                        <button
-                          onClick={() => {
-                            if (courseLessons[0]) setSelectedLessonId(courseLessons[0].id);
-                            setSection('theory');
-                          }}
-                          className="px-4 py-2 bg-[#1A1917] text-[#FAF7F2] hover:bg-[#8E632D] text-xs font-semibold rounded-lg transition-colors cursor-pointer"
-                        >
-                          Open Theory Lessons
-                        </button>
-                        {course.assignments.length > 0 && (
+                        <p className="text-sm text-[#57524A] leading-relaxed flex-1">{course.summary}</p>
+                        <div className="h-1.5 bg-[#F3EDE2] rounded-full overflow-hidden">
+                          <div className="h-full bg-[#8E632D]" style={{ width: `${pct}%` }} />
+                        </div>
+                        <div className="flex flex-wrap gap-3 pt-1">
                           <button
-                            onClick={() => setSection('practical')}
-                            className="px-4 py-2 border border-[#E4DCD0] text-[#1A1917] text-xs font-medium rounded-lg hover:border-[#8E632D] cursor-pointer"
+                            onClick={() => {
+                              if (courseLessons[0]) setSelectedLessonId(courseLessons[0].id);
+                              setSection('theory');
+                            }}
+                            className="px-4 py-2 btn-bronze-gradient text-[#FAF7F2] text-xs font-semibold rounded-lg cursor-pointer"
                           >
-                            Practical Labs
+                            Open Theory Lessons
                           </button>
-                        )}
+                          {course.assignments.length > 0 && (
+                            <button
+                              onClick={() => setSection('practical')}
+                              className="px-4 py-2 border border-[#E4DCD0] text-[#1A1917] text-xs font-medium rounded-lg hover:border-[#8E632D] cursor-pointer"
+                            >
+                              Practical Labs
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
                   );
@@ -858,9 +921,9 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
                 </div>
 
                 {/* Desktop syllabus tree */}
-                <div className="hidden lg:block lg:col-span-4 space-y-3 max-h-[75vh] overflow-y-auto pr-1">
+                <div className="hidden lg:block lg:col-span-4 space-y-3 max-h-[75vh] overflow-y-auto workspace-scroll pr-1">
                   {INITIAL_COURSES.map((course) => (
-                    <div key={course.id} className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-4 space-y-3">
+                    <div key={course.id} className="surface-paper-card border border-[#E4DCD0] rounded-xl p-4 space-y-3">
                       <h2 className="font-display text-sm font-semibold text-[#8E632D]">{course.title}</h2>
                       {course.modules.map((mod) => (
                         <div key={mod.id} className="space-y-1">
@@ -1322,12 +1385,31 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
               {projectStatusMsg && <p className="text-xs font-medium text-[#8E632D]">{projectStatusMsg}</p>}
 
               {projects.length === 0 ? (
-                <div className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-10 text-center space-y-3">
-                  <FolderOpen className="w-8 h-8 text-[#8E632D] mx-auto" />
+                <div className="surface-paper-card border border-[#E4DCD0] rounded-2xl p-8 lg:p-10 text-center space-y-4">
+                  <div className="max-w-xs mx-auto rounded-xl overflow-hidden border border-[#E4DCD0] bg-[#FAF7F2] p-1.5">
+                    <div className="aspect-[16/9] rounded-lg overflow-hidden">
+                      <StudioImage
+                        src={ACADEMY_IMAGES.learningHubArt}
+                        alt="Lukulu DAW project workspace illustration"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  </div>
                   <h3 className="font-display text-lg font-semibold text-[#1A1917]">No saved cloud projects yet</h3>
                   <p className="text-sm text-[#57524A] max-w-md mx-auto">
                     Open the Lukulu DAW Simulator, build a groove or arrangement, and click Save to keep it here.
                   </p>
+                  <button
+                    onClick={() => {
+                      setSelectedProject(null);
+                      setSelectedAssignment(null);
+                      setSection('daw');
+                    }}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 btn-bronze-gradient text-[#FAF7F2] text-xs font-semibold rounded-lg cursor-pointer"
+                  >
+                    <Play className="w-3.5 h-3.5" />
+                    Launch DAW Simulator
+                  </button>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -1508,7 +1590,7 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
 
           {/* CERTIFICATES */}
           {section === 'certificates' && (
-            <div className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-6 space-y-5">
+            <div className="surface-paper-card border border-[#E4DCD0] rounded-2xl p-6 lg:p-7 space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="font-display text-lg font-semibold text-[#1A1917]">Issued Certificates</h2>
@@ -1518,17 +1600,31 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
                 </div>
               </div>
               {certificates.length === 0 ? (
-                <p className="text-sm text-[#57524A]">
-                  No certificates have been issued yet. Complete your course theory assessments and practical submissions to qualify for administrator certification.
-                </p>
+                <div className="surface-warm-band surface-grain border border-[#E4DCD0] rounded-xl p-6 flex flex-col sm:flex-row items-start sm:items-center gap-6">
+                  <LukuluBrandMark size="lg" showWordmark={false} />
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold text-[#8E632D]">Certificate Readiness</p>
+                    <h3 className="font-display text-xl font-semibold text-[#1A1917]">
+                      No certificates issued yet
+                    </h3>
+                    <p className="text-sm text-[#57524A] leading-relaxed">
+                      Complete your course theory assessments and practical submissions to qualify for verified Lukulu Academy certification.
+                    </p>
+                  </div>
+                </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {certificates.map((cert) => (
-                    <div key={cert.id} className="bg-[#FAF7F2] border border-[#B08448] rounded-xl p-6 space-y-3">
-                      <p className="text-xs font-medium text-[#8E632D]">Lukulu Academy · Lukulu Recordings</p>
-                      <h3 className="font-display text-2xl font-semibold text-[#1A1917]">{cert.courseTitle}</h3>
-                      <p className="text-sm text-[#3F3A34]">Awarded to {cert.studentName}</p>
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E4DCD0]">
+                    <div key={cert.id} className="surface-certificate surface-grain border border-[#B08448]/70 rounded-2xl p-6 space-y-4">
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="space-y-1.5">
+                          <p className="text-xs font-semibold text-[#8E632D]">Lukulu Academy · Lukulu Recordings</p>
+                          <h3 className="font-display text-2xl font-semibold text-[#1A1917]">{cert.courseTitle}</h3>
+                          <p className="text-sm text-[#3F3A34]">Awarded to {cert.studentName}</p>
+                        </div>
+                        <LukuluBrandMark size="lg" showWordmark={false} />
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#E4DCD0]">
                         <p className="font-mono text-xs text-[#787166]">Code: {cert.certificateCode}</p>
                         <button
                           type="button"
@@ -1545,7 +1641,7 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
                               ].join('\n')
                             )
                           }
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#CFC4B4] hover:border-[#8E632D] rounded-lg text-xs font-medium text-[#1A1917] cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FFFFFF]/80 border border-[#CFC4B4] hover:border-[#8E632D] rounded-lg text-xs font-medium text-[#1A1917] cursor-pointer"
                         >
                           <Download className="w-3.5 h-3.5 text-[#8E632D]" />
                           Download Record

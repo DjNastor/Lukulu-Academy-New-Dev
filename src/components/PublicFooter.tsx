@@ -1,4 +1,5 @@
 import type { AppRoute } from '../types/academy';
+import { LukuluBrandMark } from './LukuluBrandMark';
 
 interface PublicFooterProps {
   onNavigate: (route: AppRoute) => void;
@@ -6,12 +7,16 @@ interface PublicFooterProps {
 
 export function PublicFooter({ onNavigate }: PublicFooterProps) {
   return (
-    <footer className="border-t border-[#E4DCD0] bg-[#F3EDE2]">
+    <footer className="border-t border-[#E4DCD0] surface-warm-band">
       <div className="max-w-7xl mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
         <div className="md:col-span-2">
-          <p className="font-display text-base font-semibold tracking-wide text-[#1A1917] mb-2">
-            LUKULU ACADEMY
-          </p>
+          <button
+            type="button"
+            onClick={() => onNavigate('home')}
+            className="mb-3 inline-flex items-center cursor-pointer"
+          >
+            <LukuluBrandMark size="md" labelClassName="text-base text-[#1A1917]" />
+          </button>
           <p className="text-sm text-[#57524A] max-w-md leading-relaxed mb-3">
             Practical, flexible music education by Lukulu Recordings — teaching FL Studio music
             production and the music business behind building a sustainable career.

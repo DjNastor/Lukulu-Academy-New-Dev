@@ -10,10 +10,18 @@ import type {
 } from '../types/academy';
 
 export const ACADEMY_IMAGES = {
+  lukuluLogo: '/assets/aistudio/luk_af2b50a8.jpg',
+  afrohouseArt: '/assets/aistudio/image_50ee497a.png',
   heroStudio: '/src/assets/images/hero_studio_console_1797669322320.jpg',
+  heroStudioRegenerated: '/src/assets/images/regenerated_image_1797690199775.png',
   flProduction: '/src/assets/images/course_fl_production_1797669321486.jpg',
   musicBusiness: '/src/assets/images/course_music_business_1797669322544.jpg',
   practicalLab: '/src/assets/images/academy_practical_lab_1797669322295.jpg',
+  dawWorkflowArt: '/src/assets/images/illustration_daw_workflow_1797677176462.jpg',
+  musicRightsArt: '/src/assets/images/illustration_music_rights_1797677176574.jpg',
+  acousticStudioArt: '/src/assets/images/illustration_acoustic_studio_1797688978528.jpg',
+  certificateCrestArt: '/src/assets/images/illustration_certificate_crest_1797688978528.jpg',
+  learningHubArt: '/src/assets/images/illustration_learning_hub_1797688978462.jpg',
 } as const;
 
 export const FLAGSHIP_PROGRAMME = {
@@ -292,7 +300,7 @@ export const INITIAL_COURSES: CourseDefinition[] = [
     description:
       'A structured four-module training track built around hands-on studio practice. Learn how digital audio workstations work, build rhythmic foundations in the Channel Rack and Step Sequencer, compose expressive melodies in the Piano Roll, arrange full tracks in the Playlist, and finish clean, balanced mixes ready for distribution.',
     durationLabel: '4 Modules · 10 Guided Lessons · 8 Studio Labs',
-    imageUrl: ACADEMY_IMAGES.flProduction,
+    imageUrl: ACADEMY_IMAGES.afrohouseArt,
     highlights: [
       '10-step beginner FL Studio workflow & 5 main windows (Browser, Channel Rack, Piano Roll, Playlist, Mixer)',
       'Windows & Mac keyboard shortcuts (F5–F9, Space, L, Ctrl/Cmd+S/R) taught alongside real practice',

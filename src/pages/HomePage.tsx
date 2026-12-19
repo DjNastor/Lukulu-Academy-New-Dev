@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Download, Layers, Sliders, TrendingUp, Volume2 } from 'lucide-react';
+import { ArrowRight, BookOpen, GraduationCap, Layers, Sliders } from 'lucide-react';
 import { PricingTiersSection } from '../components/PricingTiersSection';
 import { StudioImage } from '../components/StudioImage';
 import { ACADEMY_IMAGES } from '../data/curriculum';
@@ -9,365 +9,289 @@ interface HomePageProps {
   onSelectTier: (tierId: PricingTier['id']) => void;
 }
 
-const FL_TOPICS = [
-  'DAW fundamentals and FL Studio workflow',
-  'Rhythm and drum programming',
-  'MIDI and Piano Roll composition',
-  'Chords, melodies and music theory',
-  'Arrangement and song structure',
-  'Mixing, EQ, effects and production techniques',
-  'Exporting completed music',
+const FL_HIGHLIGHTS = [
+  'Beatmaking, drums & Piano Roll',
+  'Chords, melodies & arrangement',
+  'Mixing, EQ & WAV export',
 ];
 
-const BUSINESS_TOPICS = [
-  'Music industry fundamentals & artist development',
-  'Copyright, master rights and ownership',
-  'Publishing, songwriting and split sheets',
-  'Music distribution and streaming platforms',
-  'Royalties and neighbouring rights',
-  'Music marketing, releases and planning',
-  'Independent music-business management',
+const BUSINESS_HIGHLIGHTS = [
+  'Copyright & master ownership',
+  'Split sheets & SA CMOs (SAMRO / CAPASSO)',
+  'Distribution & release planning',
 ];
 
-const STUDENT_RECEIVES = [
+const PILLARS = [
   {
     icon: BookOpen,
-    title: 'Structured Theory Notes',
-    body: 'Written lessons, clear objectives, key definitions, and revision notes organised module by module.',
-  },
-  {
-    icon: Download,
-    title: 'Downloadable Guides & Checklists',
-    body: 'Practical split sheet guides, 4-week release checklists, tempo references, and EQ starting points.',
-  },
-  {
-    icon: Volume2,
-    title: 'Playable Audio Concept Previews',
-    body: 'Hear rhythm and groove references directly inside FL Studio lessons via Web Audio synthesis.',
+    title: 'Notes & PDF Guides',
+    body: '17 concise lessons plus official FL Studio workflow and shortcut guides.',
   },
   {
     icon: Sliders,
-    title: 'Interactive DAW Learning Editor',
-    body: 'Channel Rack, 16/32-step Sequencer, Piano Roll, 8-bar Playlist, 3-band EQ Mixer, and WAV export.',
+    title: 'M01–M08 Studio Labs',
+    body: 'Build real grooves, melodies, and mixes right in the browser DAW.',
   },
   {
     icon: Layers,
-    title: 'M01–M08 Studio & Business Labs',
-    body: 'Hands-on DAW briefs with live diagnostic checks plus interactive Split Sheet, Release Plan, and SA CMO Royalty simulators.',
+    title: 'Business Simulators',
+    body: 'Practice split sheets, 4-week rollouts, and South African royalty splits.',
   },
   {
-    icon: TrendingUp,
-    title: 'Assignments, Classroom & Progress',
-    body: 'Quizzes, cloud project saves, optional Google Classroom sync, instructor feedback, and completion records.',
+    icon: GraduationCap,
+    title: 'Feedback & Classroom',
+    body: 'Quizzes, cloud saves, optional Google Classroom sync, and certificates.',
   },
 ];
 
-const WORKFLOW_STEPS = [
-  {
-    step: '01',
-    title: 'Study Theory',
-    body: 'Open your enrolled course inside the dedicated Student Hub, read structured notes, download study guides, and review key terms.',
-  },
-  {
-    step: '02',
-    title: 'Check Understanding',
-    body: 'Complete module knowledge checks and short written responses to unlock linked practical studio exercises.',
-  },
-  {
-    step: '03',
-    title: 'Build in the Editor',
-    body: 'Launch the browser-based Lukulu DAW Simulator with its collapsible instructions panel and live requirement checklist.',
-  },
-  {
-    step: '04',
-    title: 'Save, Submit & Track',
-    body: 'Save projects to your account, submit completed assignments, and receive instructor feedback with tracked progress.',
-  },
-];
-
-const WHY_LUKULU = [
-  {
-    title: 'Creative craft and business together',
-    body: 'Learn both how to produce solid records and how copyright, publishing, royalties, and releases actually work.',
-  },
-  {
-    title: 'Built for learning on the go',
-    body: 'Read theory notes, download checklists, complete quizzes, and track progress from Android phones, tablets, or laptops.',
-  },
-  {
-    title: 'Practical tools included in the browser',
-    body: 'No extra software purchase is required to start practising drum grooves, MIDI chords, arrangement, and basic mixing.',
-  },
-  {
-    title: 'Grounded in Lukulu Recordings',
-    body: 'An independent education division designed around straightforward, practical artist and producer workflows.',
-  },
+const STEPS = [
+  { num: '01', title: 'Read & listen', body: 'Open concise notes with playable audio previews.' },
+  { num: '02', title: 'Pass the check', body: 'Quick quizzes unlock each practical studio lab.' },
+  { num: '03', title: 'Build in the DAW', body: 'Follow live checklists in the browser studio.' },
+  { num: '04', title: 'Submit & grow', body: 'Save projects, get feedback, and track progress.' },
 ];
 
 export function HomePage({ onNavigate, onSelectTier }: HomePageProps) {
   return (
     <div className="bg-[#FAF7F2] text-[#1A1917]">
-      {/* 1 & 2. Hero */}
-      <section className="max-w-7xl mx-auto px-6 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch border-b border-[#E4DCD0]">
-        <div className="lg:col-span-7 flex flex-col justify-center">
-          <p className="text-xs font-semibold tracking-wide text-[#8E632D] mb-4">
-            Lukulu Recordings · Lukulu Academy
-          </p>
-          <h1 className="font-display font-semibold tracking-tight text-[#1A1917] leading-[1.09] mb-5 text-[clamp(2.15rem,4vw,3.35rem)]">
-            Learn Music Production. Understand the Music Business. Build Your Future in Music.
-          </h1>
-          <p className="text-base lg:text-lg text-[#57524A] leading-relaxed mb-8 max-w-2xl">
-            Structured online music education built around real written materials, downloadable
-            resources, practical exercises, and an interactive browser-based learning studio —
-            accessible wherever you study.
-          </p>
-          <div className="flex flex-wrap items-center gap-4">
-            <button
-              onClick={() => onNavigate('courses')}
-              className="px-6 py-3 bg-[#8E632D] text-white text-sm font-semibold rounded-lg hover:bg-[#765022] transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              Explore Courses
-              <ArrowRight className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => onNavigate('apply')}
-              className="px-6 py-3 bg-white border border-[#CFC4B4] text-[#1A1917] text-sm font-semibold rounded-lg hover:border-[#8E632D] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              Apply Now
-            </button>
-            <button
-              onClick={() => onNavigate('login')}
-              className="px-4 py-3 text-sm font-medium text-[#57524A] hover:text-[#1A1917] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              Student Login
-            </button>
-          </div>
-        </div>
-
-        <div className="lg:col-span-5">
-          <div className="rounded-xl overflow-hidden border border-[#E4DCD0] bg-white h-full min-h-[280px] lg:min-h-[380px]">
-            <StudioImage
-              src={ACADEMY_IMAGES.heroStudio}
-              alt="Lukulu Academy studio workstation with synthesizers, monitors, and warm acoustic lighting"
-              className="w-full h-full object-cover"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* 3. Two Main Course Pathways */}
-      <section className="max-w-7xl mx-auto px-6 py-16 lg:py-20 border-b border-[#E4DCD0]">
-        <div className="mb-10 max-w-2xl">
-          <p className="text-xs font-semibold text-[#8E632D] mb-2">Two Core Pathways</p>
-          <h2 className="font-display text-3xl lg:text-4xl font-semibold tracking-tight text-[#1A1917]">
-            Choose your learning path — or combine both
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
-          <article className="bg-white border border-[#E4DCD0] rounded-xl overflow-hidden flex flex-col">
-            <div className="aspect-[16/10] w-full overflow-hidden bg-[#F3EDE2]">
-              <StudioImage
-                src={ACADEMY_IMAGES.flProduction}
-                alt="Music production workstation with drum pads, headphones, and audio interface"
-                className="w-full h-full object-cover"
-              />
+      {/* 1. Hero — focused, airy, textured */}
+      <section className="surface-hero surface-grain border-b border-[#E4DCD0]">
+        <div className="max-w-7xl mx-auto px-6 py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="lg:col-span-6 space-y-6">
+            <p className="text-xs font-semibold tracking-wide text-[#8E632D]">
+              Lukulu Recordings · Online Music Academy
+            </p>
+            <h1 className="font-display font-semibold tracking-tight leading-[1.06] text-[clamp(2.4rem,4.4vw,3.75rem)] text-gradient-bronze">
+              Learn to Produce. Own Your Sound.
+            </h1>
+            <p className="text-base lg:text-lg text-[#57524A] leading-relaxed max-w-lg">
+              Practical FL Studio production and music business education — combining guided
+              lessons, real PDF guides, and a live browser DAW studio.
+            </p>
+            <div className="flex flex-wrap items-center gap-4 pt-1">
+              <button
+                onClick={() => onNavigate('courses')}
+                className="px-6 py-3 btn-bronze-gradient text-white text-sm font-semibold rounded-xl inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Explore Courses
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => onNavigate('daw-demo')}
+                className="px-5 py-3 bg-white/85 border border-[#D4C8B8] text-[#1A1917] text-sm font-medium rounded-xl hover:border-[#8E632D] hover:bg-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Try DAW Studio
+              </button>
             </div>
-            <div className="p-8 flex flex-col flex-1">
-              <p className="text-xs text-[#7A7368] mb-2">Pathway 1 · Practical Production</p>
-              <h3 className="font-display text-2xl font-semibold text-[#1A1917] mb-3">
-                FL Studio Music Production
-              </h3>
-              <p className="text-sm text-[#57524A] leading-relaxed mb-5">
-                Build tracks step by step using FL Studio workflow concepts, hands-on rhythm and
-                melody exercises, and guided arrangement inside the Lukulu DAW Simulator.
-              </p>
-              <ul className="space-y-2 text-sm text-[#1A1917] mb-8 flex-1">
-                {FL_TOPICS.map((topic) => (
-                  <li key={topic} className="flex items-start gap-2.5">
-                    <span className="text-[#8E632D] mt-0.5 shrink-0" aria-hidden="true">—</span>
-                    <span>{topic}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="flex flex-wrap items-center gap-5 pt-2 border-t border-[#E4DCD0]">
-                <button
-                  onClick={() => onNavigate('courses')}
-                  className="text-sm font-semibold text-[#8E632D] hover:text-[#765022] inline-flex items-center gap-1.5 cursor-pointer pt-3"
-                >
-                  View Syllabus
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={() => onNavigate('daw-demo')}
-                  className="text-sm font-medium text-[#57524A] hover:text-[#1A1917] cursor-pointer pt-3"
-                >
-                  Try DAW Simulator
-                </button>
-                <button
-                  onClick={() => onSelectTier('fl-studio-production')}
-                  className="text-sm font-medium text-[#57524A] hover:text-[#1A1917] cursor-pointer pt-3"
-                >
-                  Apply for Track
-                </button>
-              </div>
-            </div>
-          </article>
-
-          <article className="bg-white border border-[#E4DCD0] rounded-xl overflow-hidden flex flex-col">
-            <div className="aspect-[16/10] w-full overflow-hidden bg-[#F3EDE2]">
-              <StudioImage
-                src={ACADEMY_IMAGES.musicBusiness}
-                alt="Vinyl record, brass pen, and publishing dossier on dark slate desk representing music business"
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="p-8 flex flex-col flex-1">
-              <p className="text-xs text-[#7A7368] mb-2">Pathway 2 · Industry &amp; Career</p>
-              <h3 className="font-display text-2xl font-semibold text-[#1A1917] mb-3">
-                Music Business
-              </h3>
-              <p className="text-sm text-[#57524A] leading-relaxed mb-5">
-                Understand how rights, royalties, distribution, marketing, and release planning work
-                so you can manage an independent music career professionally.
-              </p>
-              <ul className="space-y-2 text-sm text-[#1A1917] mb-8 flex-1">
-                {BUSINESS_TOPICS.map((topic) => (
-                  <li key={topic} className="flex items-start gap-2.5">
-                    <span className="text-[#8E632D] mt-0.5 shrink-0" aria-hidden="true">—</span>
-                    <span>{topic}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="flex flex-wrap items-center gap-5 pt-2 border-t border-[#E4DCD0]">
-                <button
-                  onClick={() => onNavigate('courses')}
-                  className="text-sm font-semibold text-[#8E632D] hover:text-[#765022] inline-flex items-center gap-1.5 cursor-pointer pt-3"
-                >
-                  View Syllabus
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={() => onSelectTier('music-business')}
-                  className="text-sm font-medium text-[#57524A] hover:text-[#1A1917] cursor-pointer pt-3"
-                >
-                  Apply for Track
-                </button>
-              </div>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      {/* 4. What Students Receive */}
-      <section className="bg-[#F3EDE2] border-b border-[#E4DCD0]">
-        <div className="max-w-7xl mx-auto px-6 py-16 lg:py-20">
-          <div className="mb-10 max-w-2xl">
-            <p className="text-xs font-semibold text-[#8E632D] mb-2">Tangible Learning Value</p>
-            <h2 className="font-display text-3xl lg:text-4xl font-semibold tracking-tight text-[#1A1917] mb-3">
-              Real learning materials and practical studio tools
-            </h2>
-            <p className="text-sm lg:text-base text-[#57524A] leading-relaxed">
-              Students do not just watch passive clips. Every module pairs structured notes and
-              downloadable guides with assessments and hands-on practice.
+            <p className="text-xs text-[#7A7368] pt-1 tabular-nums">
+              2 pathways · 17 lessons · Remote &amp; self-paced
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {STUDENT_RECEIVES.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div key={item.title} className="bg-white border border-[#E4DCD0] rounded-xl p-6 space-y-2.5">
-                  <Icon className="w-5 h-5 text-[#8E632D]" />
-                  <h3 className="font-display text-lg font-semibold text-[#1A1917]">{item.title}</h3>
-                  <p className="text-sm text-[#57524A] leading-relaxed">{item.body}</p>
+
+          <div className="lg:col-span-6">
+            <div className="relative rounded-2xl overflow-hidden border border-[#DFD5C5] bg-[#141311] shadow-[0_24px_55px_-28px_rgba(26,25,23,0.32)] aspect-[3/2]">
+              <StudioImage
+                src={ACADEMY_IMAGES.afrohouseArt}
+                alt="Lukulu Recordings Afrohouse producer painting golden brushstroke in front of studio DAW monitors"
+                className="w-full h-full object-cover object-top"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Two Core Pathways — visual, concise, easy to compare */}
+      <section className="surface-grid-subtle border-b border-[#E4DCD0]">
+        <div className="max-w-7xl mx-auto px-6 py-16 lg:py-20">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div className="max-w-xl">
+              <p className="text-xs font-semibold text-[#8E632D] mb-2">Two Core Pathways</p>
+              <h2 className="font-display text-3xl lg:text-4xl font-semibold tracking-tight text-[#1A1917]">
+                Choose one track — or combine both
+              </h2>
+            </div>
+            <button
+              onClick={() => onNavigate('courses')}
+              className="text-sm font-semibold text-[#8E632D] hover:text-[#765022] inline-flex items-center gap-1.5 self-start md:self-auto cursor-pointer whitespace-nowrap"
+            >
+              Full syllabus
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-7 items-stretch">
+            {/* Production Card */}
+            <article className="surface-paper-card border border-[#E4DCD0] rounded-2xl overflow-hidden flex flex-col card-tactile">
+              <div className="aspect-[16/9] w-full overflow-hidden bg-[#141311] relative">
+                <StudioImage
+                  src={ACADEMY_IMAGES.afrohouseArt}
+                  alt="Lukulu Recordings Afrohouse music production and FL Studio illustration"
+                  className="w-full h-full object-cover object-top"
+                />
+              </div>
+              <div className="p-7 flex flex-col flex-1">
+                <p className="text-xs text-[#7A7368] mb-1.5 tabular-nums">8 weeks · 10 lessons · 8 studio labs</p>
+                <h3 className="font-display text-2xl font-semibold text-[#1A1917] mb-2">
+                  FL Studio Music Production
+                </h3>
+                <p className="text-sm text-[#57524A] leading-relaxed mb-5">
+                  Go from a blank project to a balanced, export-ready track using guided browser labs.
+                </p>
+                <ul className="space-y-2 text-sm text-[#1A1917] mb-7 flex-1">
+                  {FL_HIGHLIGHTS.map((item) => (
+                    <li key={item} className="flex items-center gap-2.5">
+                      <span className="text-[#8E632D]" aria-hidden="true">—</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="flex flex-wrap items-center gap-5 pt-4 border-t border-[#ECE4D8]">
+                  <button
+                    onClick={() => onSelectTier('fl-studio-production')}
+                    className="text-sm font-semibold text-[#8E632D] hover:text-[#765022] inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    Apply · R6,500
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => onNavigate('daw-demo')}
+                    className="text-sm font-medium text-[#57524A] hover:text-[#1A1917] cursor-pointer"
+                  >
+                    Try Simulator
+                  </button>
                 </div>
-              );
-            })}
-          </div>
-          <p className="text-xs text-[#7A7368] mt-6">
-            Note: Video lessons are planned for future cohorts and are clearly marked inside the Student Hub. All written modules, knowledge checks, downloadable guides, and browser DAW exercises are available today.
-          </p>
-        </div>
-      </section>
+              </div>
+            </article>
 
-      {/* 5. How Learning Works */}
-      <section className="max-w-7xl mx-auto px-6 py-16 lg:py-20 border-b border-[#E4DCD0]">
-        <div className="mb-10 max-w-2xl">
-          <p className="text-xs font-semibold text-[#8E632D] mb-2">How Learning Works</p>
-          <h2 className="font-display text-3xl lg:text-4xl font-semibold tracking-tight text-[#1A1917]">
-            From lesson notes to finished practical work
-          </h2>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-          {WORKFLOW_STEPS.map((w) => (
-            <div key={w.step} className="bg-white border border-[#E4DCD0] rounded-xl p-6 space-y-2">
-              <p className="font-mono text-sm font-semibold text-[#8E632D]">{w.step}</p>
-              <h3 className="font-display text-lg font-semibold text-[#1A1917]">{w.title}</h3>
-              <p className="text-sm text-[#57524A] leading-relaxed">{w.body}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 6. Practical Music-Production Experience Preview */}
-      <section className="max-w-7xl mx-auto px-6 py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-2 gap-10 items-stretch border-b border-[#E4DCD0]">
-        <div className="rounded-xl overflow-hidden border border-[#E4DCD0] min-h-[260px]">
-          <StudioImage
-            src={ACADEMY_IMAGES.practicalLab}
-            alt="Compact music production studio setup with monitors, mixer, and microphone"
-            className="w-full h-full object-cover"
-          />
-        </div>
-        <div className="flex flex-col justify-center">
-          <p className="text-xs font-semibold text-[#8E632D] mb-2">Interactive Practice Environment</p>
-          <h2 className="font-display text-3xl font-semibold tracking-tight text-[#1A1917] mb-3">
-            Practise beats, melodies &amp; mixes directly in the browser
-          </h2>
-          <p className="text-sm lg:text-base text-[#57524A] leading-relaxed mb-4">
-            The Lukulu DAW Simulator provides a working Channel Rack, 16/32-step Sequencer, Piano
-            Roll, 8-bar Playlist, 3-band EQ Mixer, custom WAV/MP3 loader, stereo WAV export, and a
-            collapsible instructions panel with live requirement checks.
-          </p>
-          <p className="text-xs text-[#7A7368] mb-6">
-            Inspired by FL Studio workflow concepts. Independent educational tool — not official FL Studio software.
-          </p>
-          <div className="flex flex-wrap gap-4">
-            <button
-              onClick={() => onNavigate('daw-demo')}
-              className="px-6 py-3 bg-[#1A1917] text-white text-sm font-semibold rounded-lg hover:bg-[#32302C] transition-colors cursor-pointer whitespace-nowrap"
-            >
-              Launch DAW Simulator
-            </button>
-            <button
-              onClick={() => onNavigate('how-it-works')}
-              className="px-6 py-3 border border-[#CFC4B4] text-[#1A1917] text-sm font-medium rounded-lg hover:border-[#8E632D] transition-colors cursor-pointer whitespace-nowrap"
-            >
-              How It Works
-            </button>
+            {/* Business Card — featuring new editorial graphic illustration */}
+            <article className="surface-paper-card border border-[#E4DCD0] rounded-2xl overflow-hidden flex flex-col card-tactile">
+              <div className="aspect-[16/9] w-full overflow-hidden bg-[#F3EDE2] relative">
+                <StudioImage
+                  src={ACADEMY_IMAGES.musicRightsArt}
+                  alt="Editorial illustration of a vinyl record, cream sleeve, and bronze royalty segments"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="p-7 flex flex-col flex-1">
+                <p className="text-xs text-[#7A7368] mb-1.5 tabular-nums">6 weeks · 7 lessons · 3 simulators</p>
+                <h3 className="font-display text-2xl font-semibold text-[#1A1917] mb-2">
+                  Music Business
+                </h3>
+                <p className="text-sm text-[#57524A] leading-relaxed mb-5">
+                  Master ownership, royalties, and release rollouts so your music earns properly.
+                </p>
+                <ul className="space-y-2 text-sm text-[#1A1917] mb-7 flex-1">
+                  {BUSINESS_HIGHLIGHTS.map((item) => (
+                    <li key={item} className="flex items-center gap-2.5">
+                      <span className="text-[#8E632D]" aria-hidden="true">—</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="flex flex-wrap items-center gap-5 pt-4 border-t border-[#ECE4D8]">
+                  <button
+                    onClick={() => onSelectTier('music-business')}
+                    className="text-sm font-semibold text-[#8E632D] hover:text-[#765022] inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    Apply · R5,500
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => onNavigate('courses')}
+                    className="text-sm font-medium text-[#57524A] hover:text-[#1A1917] cursor-pointer"
+                  >
+                    View Syllabus
+                  </button>
+                </div>
+              </div>
+            </article>
           </div>
         </div>
       </section>
 
-      {/* 7. Why Learn With Lukulu Academy */}
-      <section className="max-w-7xl mx-auto px-6 py-16 lg:py-20 border-b border-[#E4DCD0]">
-        <div className="mb-10 max-w-2xl">
-          <p className="text-xs font-semibold text-[#8E632D] mb-2">Why Lukulu Academy</p>
-          <h2 className="font-display text-3xl lg:text-4xl font-semibold tracking-tight text-[#1A1917]">
-            Built for independent producers and artists
-          </h2>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {WHY_LUKULU.map((item) => (
-            <div key={item.title} className="bg-white border border-[#E4DCD0] rounded-xl p-6 space-y-2">
-              <h3 className="font-display text-lg font-semibold text-[#1A1917]">{item.title}</h3>
-              <p className="text-sm text-[#57524A] leading-relaxed">{item.body}</p>
+      {/* 3. Studio Workflow — illustrated visual + 4 simple steps */}
+      <section className="bg-[#FFFFFF] border-b border-[#E4DCD0]">
+        <div className="max-w-7xl mx-auto px-6 py-16 lg:py-20 space-y-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-7 rounded-2xl overflow-hidden border border-[#E4DCD0] bg-[#141311]">
+              <StudioImage
+                src={ACADEMY_IMAGES.afrohouseArt}
+                alt="Lukulu Recordings studio illustration showing DAW arrangement, mixer, and creative workflow"
+                className="w-full h-auto object-cover"
+              />
             </div>
-          ))}
+            <div className="lg:col-span-5 space-y-4">
+              <p className="text-xs font-semibold text-[#8E632D]">Browser Studio</p>
+              <h2 className="font-display text-3xl font-semibold tracking-tight text-[#1A1917]">
+                Practice without buying extra software
+              </h2>
+              <p className="text-sm lg:text-base text-[#57524A] leading-relaxed">
+                Open the Lukulu DAW Studio in any modern browser — complete with a step sequencer,
+                Piano Roll, 3-band EQ Mixer, WAV export, and live lab checks.
+              </p>
+              <div className="pt-2 flex flex-wrap gap-3">
+                <button
+                  onClick={() => onNavigate('daw-demo')}
+                  className="px-5 py-2.5 bg-[#1A1917] text-white text-sm font-semibold rounded-xl hover:bg-[#32302C] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Open Studio Demo
+                </button>
+                <button
+                  onClick={() => onNavigate('how-it-works')}
+                  className="px-5 py-2.5 border border-[#D4C8B8] text-[#1A1917] text-sm font-medium rounded-xl hover:border-[#8E632D] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  How It Works
+                </button>
+              </div>
+              <p className="text-[11px] text-[#7A7368]">
+                Inspired by FL Studio workflow. Independent educational tool.
+              </p>
+            </div>
+          </div>
+
+          <div className="hairline-fade" />
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+            {STEPS.map((s) => (
+              <div key={s.num} className="space-y-1.5">
+                <p className="font-mono text-xs font-semibold text-[#8E632D] tabular-nums">{s.num}.</p>
+                <h3 className="font-display text-base font-semibold text-[#1A1917]">{s.title}</h3>
+                <p className="text-xs lg:text-sm text-[#57524A] leading-relaxed">{s.body}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* 8. Smart 3-Tier Pricing */}
-      <section className="bg-[#F3EDE2] border-b border-[#E4DCD0]">
+      {/* 4. What's Included — 4 clean pillars */}
+      <section className="max-w-7xl mx-auto px-6 py-16 lg:py-20">
+        <div className="max-w-xl mb-10">
+          <p className="text-xs font-semibold text-[#8E632D] mb-2">Included in Every Track</p>
+          <h2 className="font-display text-3xl lg:text-4xl font-semibold tracking-tight text-[#1A1917]">
+            Built for phone and laptop study
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {PILLARS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.title}
+                className="surface-paper-card border border-[#E4DCD0] rounded-2xl p-6 space-y-3 card-tactile"
+              >
+                <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-[#F5ECE0] to-[#EDE1CF] border border-[#E4DCD0] flex items-center justify-center">
+                  <Icon className="w-4 h-4 text-[#8E632D]" />
+                </div>
+                <h3 className="font-display text-base font-semibold text-[#1A1917]">{item.title}</h3>
+                <p className="text-xs lg:text-sm text-[#57524A] leading-relaxed">{item.body}</p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 5. Pricing Tiers — textured warm band */}
+      <section className="surface-warm-band surface-grain border-t border-[#E4DCD0]">
         <div className="max-w-7xl mx-auto px-6 py-16 lg:py-20">
           <PricingTiersSection onSelectTier={onSelectTier} />
         </div>

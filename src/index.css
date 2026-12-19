@@ -6,25 +6,31 @@
   --font-sans: "DM Sans", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
-  --color-obsidian: #0B0B0C;
-  --color-charcoal: #121214;
-  --color-surface: #17171A;
-  --color-panel: #1E1E22;
-  --color-hairline: #27272C;
-  --color-hairline-strong: #35353C;
-  --color-gold: #D4A14A;
-  --color-gold-hover: #E2B362;
-  --color-gold-deep: #B58333;
-  --color-gold-tint: #231D14;
-  --color-ivory: #F4F4F5;
-  --color-stone-muted: #A1A1AA;
-  --color-stone-dim: #71717A;
+  --color-ivory: #FAF7F2;
+  --color-cream: #F3EDE2;
+  --color-paper: #FFFFFF;
+  --color-sand: #E4DCD0;
+  --color-sand-strong: #CFC4B4;
+  --color-charcoal: #1A1917;
+  --color-umber: #57524A;
+  --color-stone-warm: #7A7368;
+  --color-bronze: #8E632D;
+  --color-bronze-hover: #765022;
+  --color-gold-muted: #B08448;
+  --color-bronze-tint: #F5ECE0;
+
+  /* Dark DAW console tokens */
+  --color-daw-bg: #101012;
+  --color-daw-panel: #17171A;
+  --color-daw-surface: #1F1F24;
+  --color-daw-border: #2C2C33;
+  --color-daw-accent: #C9964B;
 }
 
 @layer base {
   html {
-    background-color: #0B0B0C;
-    color: #F4F4F5;
+    background-color: #FAF7F2;
+    color: #1A1917;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
   }
@@ -34,12 +40,8 @@
     text-wrap: balance;
   }
 
-  button, a, input, select, textarea {
-    outline-color: #D4A14A;
-  }
-
   *:focus-visible {
-    outline: 2px solid #D4A14A;
+    outline: 2px solid #8E632D;
     outline-offset: 2px;
   }
 }
@@ -48,26 +50,26 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Custom subtle scrollbars for studio panels */
-::-webkit-scrollbar {
+/* Studio-grade dark scrollbars inside DAW only */
+.daw-scope ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
-::-webkit-scrollbar-track {
-  background: #0F0F11;
+.daw-scope ::-webkit-scrollbar-track {
+  background: #101012;
 }
 
-::-webkit-scrollbar-thumb {
-  background: #2C2C32;
+.daw-scope ::-webkit-scrollbar-thumb {
+  background: #303038;
   border-radius: 4px;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #3F3F47;
+.daw-scope ::-webkit-scrollbar-thumb:hover {
+  background: #45454F;
 }
 
-/* Clean custom range sliders for DAW & Mixer */
+/* Range sliders for DAW & Mixer */
 input[type="range"].studio-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -78,7 +80,7 @@ input[type="range"].studio-slider {
 input[type="range"].studio-slider::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 2px;
-  background: #2C2C32;
+  background: #33333B;
 }
 
 input[type="range"].studio-slider::-webkit-slider-thumb {
@@ -87,15 +89,15 @@ input[type="range"].studio-slider::-webkit-slider-thumb {
   height: 14px;
   width: 14px;
   border-radius: 9999px;
-  background: #D4A14A;
-  border: 2px solid #0B0B0C;
+  background: #C9964B;
+  border: 2px solid #101012;
   margin-top: -5px;
   transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 input[type="range"].studio-slider::-webkit-slider-thumb:hover {
   transform: scale(1.15);
-  background: #E2B362;
+  background: #DEAB62;
 }
 
 @media (prefers-reduced-motion: reduce) {

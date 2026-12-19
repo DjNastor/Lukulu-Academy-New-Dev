@@ -1,4 +1,12 @@
-import type { CourseDefinition, DawPatternPayload, DawTrack, PianoRollNote, PlaylistBlock } from '../types/academy';
+import type {
+  AnnouncementItem,
+  CourseDefinition,
+  DawPatternPayload,
+  DawTrack,
+  LearningResourceItem,
+  PianoRollNote,
+  PlaylistBlock,
+} from '../types/academy';
 
 export const ACADEMY_IMAGES = {
   heroStudio: '/src/assets/images/hero_studio_console_1797669322320.jpg',
@@ -6,6 +14,67 @@ export const ACADEMY_IMAGES = {
   musicBusiness: '/src/assets/images/course_music_business_1797669322544.jpg',
   practicalLab: '/src/assets/images/academy_practical_lab_1797669322295.jpg',
 } as const;
+
+export const FLAGSHIP_PROGRAMME = {
+  title: 'FL Studio Music Production + Music Business',
+  duration: '3 months',
+  price: 'R10,000',
+  format: 'Remote and self-paced',
+  summary:
+    'A single combined programme pairing practical FL Studio music production training with real-world music business fundamentals, guided assignments, and progress tracking.',
+  includes: [
+    'Full FL Studio Music Production curriculum & practical labs',
+    'Full Music Business curriculum covering rights, royalties & releases',
+    'Browser-based Lukulu DAW Studio simulator access',
+    'Assignments, instructor feedback & progress tracking',
+  ],
+} as const;
+
+export const LEARNING_RESOURCES: LearningResourceItem[] = [
+  {
+    id: 'res-split-sheet',
+    title: 'Split Sheet Preparation Guide',
+    category: 'Music Business',
+    format: 'Checklist',
+    description: 'Essential items to verify with songwriters, producers, and featured vocalists before signing splits.',
+  },
+  {
+    id: 'res-release-calendar',
+    title: '4-Week Single Release Checklist',
+    category: 'Music Business',
+    format: 'Template',
+    description: 'Step-by-step pre-release timeline covering master WAV checks, artwork, metadata, distribution, and registration.',
+  },
+  {
+    id: 'res-afrohouse-tempo',
+    title: 'Genre Tempo & Groove Reference',
+    category: 'Production',
+    format: 'Quick Guide',
+    description: 'Starting BPM ranges and swing references for Afro House, Amapiano, Deep House, Hip-Hop, and R&B.',
+  },
+  {
+    id: 'res-gain-staging',
+    title: 'Mixer Gain Staging & EQ Starting Points',
+    category: 'Production',
+    format: 'Quick Guide',
+    description: 'Practical headroom targets and high-pass / low-shelf habits to keep mixes clean before mastering.',
+  },
+];
+
+export const INITIAL_ANNOUNCEMENTS: AnnouncementItem[] = [
+  {
+    id: 'ann-1',
+    title: 'M02 — Rhythm & Drums Practical Lab Updated',
+    date: 'Current Cohort',
+    body: 'The interactive Lukulu DAW Studio now includes live step validation for your Afro House beat exercise, a 32-step pattern option, real 3-band mixer EQ, and custom WAV/MP3 sample loading.',
+  },
+  {
+    id: 'ann-2',
+    title: 'Desktop Workspace Recommendation for DAW Labs',
+    date: 'Academic Note',
+    body: 'You can study theory lessons, announcements, and progress cleanly on mobile phones. For full Channel Rack, Piano Roll, and Playlist editing, we recommend a laptop, desktop, or wide tablet.',
+  },
+];
 
 export const INITIAL_COURSES: CourseDefinition[] = [
   {
@@ -466,33 +535,39 @@ export const INITIAL_COURSES: CourseDefinition[] = [
         id: 'assign-afrohouse-drums',
         courseId: 'fl-studio-production',
         moduleId: 'mod-prod-foundations',
-        title: 'Build an Afro House Drum Groove',
-        objective: 'Construct a balanced 16-step percussive foundation at 120 BPM with kick anchor, clap backbeat, off-beat hat, and syncopated percussion.',
+        moduleCode: 'M02 — Rhythm & Drums',
+        genre: 'Afro House',
+        durationLabel: '2 weeks',
+        passingScore: 70,
+        title: 'M02 — Rhythm & Drums: Afro House Beat',
+        objective: 'Create an eight-bar Afro House drum beat inside the Lukulu DAW Studio with steady tempo, four-on-the-floor kick, clap/snare backbeat, hi-hats, and syncopated percussion.',
         instructions:
-          'Load the Lukulu DAW Studio and program a four-on-the-floor Afro House groove. Keep the kick steady, introduce off-beat open hats, and sculpt a rolling percussion pattern with moderate swing.',
+          'Complete each step interactively inside the DAW simulator. Your steps are verified directly against live tempo, pattern hits, arrangement blocks, playback activity, and saved project status.',
         steps: [
-          'Confirm tempo is set between 118 and 124 BPM (default 120 BPM).',
-          'Activate kick steps on beats 1, 2, 3, and 4 (steps 1, 5, 9, 13).',
-          'Place clap accents on beats 2 and 4 (steps 5 and 13).',
-          'Add off-beat open hi-hat triggers on steps 3, 7, 11, and 15.',
-          'Layer syncopated closed hats and percussion hits, then raise swing between 12% and 22%.',
-          'Save your project and submit it for instructor feedback.',
+          'Set the tempo between 118 and 124 BPM.',
+          'Program a four-on-the-floor kick pattern on beats 1, 2, 3, and 4.',
+          'Add clap or snare hits on beats 2 and 4.',
+          'Add closed or open hi-hats to drive momentum.',
+          'Add syncopated percussion hits for Afro House groove.',
+          'Arrange at least 8 bars in the Playlist timeline.',
+          'Play the pattern to audition your groove.',
+          'Save your project and submit the assignment for instructor review.',
         ],
         hints: [
-          'Try placing percussion hits on steps 4, 7, 10, and 14 for authentic forward pull.',
-          'Keep the open hat slightly softer in the Mixer so it complements rather than masks the kick.',
+          'Kick beats 1–4 fall on steps 1, 5, 9, and 13 of a 16-step bar.',
+          'Try off-beat open hats on steps 3, 7, 11, and 15 with moderate swing (12–22%).',
         ],
         theoryReference: 'Lesson 1.2 (Tempo & Groove) & Lesson 1.3 (Channel Rack & Drum Programming)',
         checklist: [
-          'Tempo set between 118 and 124 BPM',
-          'Four-on-the-floor kick pattern anchored cleanly',
-          'Syncopated percussion added without crowding beat 1',
-          'Project saved and auditioned cleanly on playback',
+          'Genre: Afro House · Passing score: 70%',
+          'Duration: 2 weeks',
+          'Complete 8-bar drum arrangement in Playlist',
+          'Save project and submit for instructor review',
         ],
         requiresTheoryPass: false,
         defaultBpm: 120,
         presetKey: 'afrohouse_drums',
-        submissionPrompt: 'Briefly explain your percussion choices, BPM, and swing setting.',
+        submissionPrompt: 'Briefly explain your kick, snare/clap, percussion choices, BPM, and swing setting.',
       },
       {
         id: 'assign-midi-melody',
@@ -937,10 +1012,11 @@ export function getAllAssignments() {
 }
 
 // Default DAW presets
-function makeSteps(indices: number[]): boolean[] {
-  const steps = Array(16).fill(false);
+function makeSteps(indices: number[], length = 32): boolean[] {
+  const steps = Array(length).fill(false);
   indices.forEach((i) => {
-    if (i >= 0 && i < 16) steps[i] = true;
+    if (i >= 0 && i < length) steps[i] = true;
+    if (i >= 0 && i < 16 && length === 32) steps[i + 16] = true;
   });
   return steps;
 }
@@ -951,21 +1027,22 @@ export function createDawPreset(presetKey: 'afrohouse_drums' | 'midi_melody' | '
   payload: DawPatternPayload;
 } {
   const baseTracks: DawTrack[] = [
-    { id: 'kick', name: 'Kick Drum', type: 'kick', volume: 0.9, pan: 0, muted: false, solo: false, reverb: 0.04, delay: 0, cutoff: 1, steps: makeSteps([]) },
-    { id: 'clap', name: 'Crisp Clap', type: 'clap', volume: 0.72, pan: 0.05, muted: false, solo: false, reverb: 0.22, delay: 0.08, cutoff: 0.85, steps: makeSteps([]) },
-    { id: 'hat', name: 'Closed Hat', type: 'hat', volume: 0.52, pan: -0.18, muted: false, solo: false, reverb: 0.08, delay: 0.12, cutoff: 0.9, steps: makeSteps([]) },
-    { id: 'openhat', name: 'Open Hat', type: 'openhat', volume: 0.55, pan: 0.22, muted: false, solo: false, reverb: 0.18, delay: 0.1, cutoff: 0.88, steps: makeSteps([]) },
-    { id: 'perc', name: 'Afro Perc', type: 'perc', volume: 0.65, pan: -0.28, muted: false, solo: false, reverb: 0.16, delay: 0.18, cutoff: 0.8, steps: makeSteps([]) },
-    { id: 'bass', name: 'Sub Bass', type: 'bass', volume: 0.82, pan: 0, muted: false, solo: false, reverb: 0.02, delay: 0, cutoff: 0.45, steps: makeSteps([]) },
-    { id: 'chord', name: 'Warm Keys', type: 'chord', volume: 0.58, pan: 0.1, muted: false, solo: false, reverb: 0.34, delay: 0.22, cutoff: 0.62, steps: makeSteps([]) },
-    { id: 'lead', name: 'Pluck Lead', type: 'lead', volume: 0.56, pan: -0.08, muted: false, solo: false, reverb: 0.28, delay: 0.3, cutoff: 0.72, steps: makeSteps([]) },
+    { id: 'kick', name: 'Kick Drum', type: 'kick', volume: 0.9, pan: 0, muted: false, solo: false, reverb: 0.04, delay: 0, cutoff: 1, eqLow: 1, eqMid: 0, eqHigh: 0, steps: makeSteps([]) },
+    { id: 'snare', name: 'Snare Hit', type: 'snare', volume: 0.68, pan: -0.05, muted: false, solo: false, reverb: 0.16, delay: 0.05, cutoff: 0.9, eqLow: 0, eqMid: 1, eqHigh: 1, steps: makeSteps([]) },
+    { id: 'clap', name: 'Crisp Clap', type: 'clap', volume: 0.72, pan: 0.06, muted: false, solo: false, reverb: 0.22, delay: 0.08, cutoff: 0.85, eqLow: -2, eqMid: 0, eqHigh: 1, steps: makeSteps([]) },
+    { id: 'hat', name: 'Closed Hat', type: 'hat', volume: 0.52, pan: -0.18, muted: false, solo: false, reverb: 0.08, delay: 0.12, cutoff: 0.9, eqLow: -4, eqMid: 0, eqHigh: 2, steps: makeSteps([]) },
+    { id: 'openhat', name: 'Open Hat', type: 'openhat', volume: 0.55, pan: 0.22, muted: false, solo: false, reverb: 0.18, delay: 0.1, cutoff: 0.88, eqLow: -4, eqMid: 0, eqHigh: 1, steps: makeSteps([]) },
+    { id: 'perc', name: 'Afro Perc', type: 'perc', volume: 0.65, pan: -0.28, muted: false, solo: false, reverb: 0.16, delay: 0.18, cutoff: 0.8, eqLow: -1, eqMid: 1, eqHigh: 0, steps: makeSteps([]) },
+    { id: 'bass', name: 'Sub Bass', type: 'bass', volume: 0.82, pan: 0, muted: false, solo: false, reverb: 0.02, delay: 0, cutoff: 0.45, eqLow: 2, eqMid: -1, eqHigh: -2, steps: makeSteps([]) },
+    { id: 'chord', name: 'Warm Keys', type: 'chord', volume: 0.58, pan: 0.1, muted: false, solo: false, reverb: 0.34, delay: 0.22, cutoff: 0.62, eqLow: -2, eqMid: 1, eqHigh: 0, steps: makeSteps([]) },
+    { id: 'lead', name: 'Pluck Lead', type: 'lead', volume: 0.56, pan: -0.08, muted: false, solo: false, reverb: 0.28, delay: 0.3, cutoff: 0.72, eqLow: -3, eqMid: 1, eqHigh: 2, steps: makeSteps([]) },
   ];
 
   const baseBassNotes: PianoRollNote[] = [
-    { id: 'bn1', trackId: 'bass', pitch: 45, step: 0, length: 3, velocity: 0.92 }, // A2
+    { id: 'bn1', trackId: 'bass', pitch: 45, step: 0, length: 3, velocity: 0.92 },
     { id: 'bn2', trackId: 'bass', pitch: 45, step: 6, length: 2, velocity: 0.78 },
-    { id: 'bn3', trackId: 'bass', pitch: 48, step: 8, length: 3, velocity: 0.88 }, // C3
-    { id: 'bn4', trackId: 'bass', pitch: 43, step: 12, length: 4, velocity: 0.85 }, // G2
+    { id: 'bn3', trackId: 'bass', pitch: 48, step: 8, length: 3, velocity: 0.88 },
+    { id: 'bn4', trackId: 'bass', pitch: 43, step: 12, length: 4, velocity: 0.85 },
   ];
 
   const baseChordNotes: PianoRollNote[] = [
@@ -978,11 +1055,11 @@ export function createDawPreset(presetKey: 'afrohouse_drums' | 'midi_melody' | '
   ];
 
   const baseLeadNotes: PianoRollNote[] = [
-    { id: 'ln1', trackId: 'lead', pitch: 69, step: 0, length: 2, velocity: 0.82 }, // A4
-    { id: 'ln2', trackId: 'lead', pitch: 72, step: 3, length: 2, velocity: 0.76 }, // C5
-    { id: 'ln3', trackId: 'lead', pitch: 71, step: 6, length: 2, velocity: 0.72 }, // B4
-    { id: 'ln4', trackId: 'lead', pitch: 76, step: 10, length: 2, velocity: 0.88 }, // E5
-    { id: 'ln5', trackId: 'lead', pitch: 72, step: 13, length: 2, velocity: 0.74 }, // C5
+    { id: 'ln1', trackId: 'lead', pitch: 69, step: 0, length: 2, velocity: 0.82 },
+    { id: 'ln2', trackId: 'lead', pitch: 72, step: 3, length: 2, velocity: 0.76 },
+    { id: 'ln3', trackId: 'lead', pitch: 71, step: 6, length: 2, velocity: 0.72 },
+    { id: 'ln4', trackId: 'lead', pitch: 76, step: 10, length: 2, velocity: 0.88 },
+    { id: 'ln5', trackId: 'lead', pitch: 72, step: 13, length: 2, velocity: 0.74 },
   ];
 
   const defaultPlaylist: PlaylistBlock[] = [
@@ -1005,6 +1082,7 @@ export function createDawPreset(presetKey: 'afrohouse_drums' | 'midi_melody' | '
         notes: [],
         playlist: [],
         masterVolume: 0.82,
+        patternLength: 16,
       },
     };
   }
@@ -1027,6 +1105,7 @@ export function createDawPreset(presetKey: 'afrohouse_drums' | 'midi_melody' | '
         notes: baseBassNotes,
         playlist: defaultPlaylist.filter((b) => ['kick', 'clap', 'hat', 'openhat', 'perc', 'bass'].includes(b.trackId)),
         masterVolume: 0.82,
+        patternLength: 16,
       },
     };
   }
@@ -1049,13 +1128,14 @@ export function createDawPreset(presetKey: 'afrohouse_drums' | 'midi_melody' | '
         notes: [...baseBassNotes, ...baseChordNotes, ...baseLeadNotes],
         playlist: defaultPlaylist,
         masterVolume: 0.82,
+        patternLength: 16,
       },
     };
   }
 
-  // full_arrangement
   const tracks = baseTracks.map((t) => {
     if (t.id === 'kick') return { ...t, steps: makeSteps([0, 4, 8, 12]) };
+    if (t.id === 'snare') return { ...t, steps: makeSteps([12]) };
     if (t.id === 'clap') return { ...t, steps: makeSteps([4, 12]) };
     if (t.id === 'hat') return { ...t, steps: makeSteps([0, 2, 4, 6, 8, 10, 12, 14]) };
     if (t.id === 'openhat') return { ...t, steps: makeSteps([2, 6, 10, 14]) };
@@ -1073,6 +1153,7 @@ export function createDawPreset(presetKey: 'afrohouse_drums' | 'midi_melody' | '
       notes: [...baseBassNotes, ...baseChordNotes, ...baseLeadNotes],
       playlist: defaultPlaylist,
       masterVolume: 0.82,
+      patternLength: 16,
     },
   };
 }

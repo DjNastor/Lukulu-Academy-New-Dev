@@ -28,7 +28,7 @@ function AcademyShell() {
 
   if (!authReady && (route === 'portal' || route === 'admin')) {
     return (
-      <div className="min-h-screen bg-[#0B0B0C] text-[#A1A1AA] flex items-center justify-center text-sm">
+      <div className="min-h-screen bg-[#FAF7F2] text-[#57524A] flex items-center justify-center text-sm">
         Loading Lukulu Academy...
       </div>
     );
@@ -52,7 +52,7 @@ function AcademyShell() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0B0B0C] text-[#F4F4F5]">
+    <div className="min-h-screen flex flex-col bg-[#FAF7F2] text-[#1A1917]">
       <PublicHeader activeRoute={route} onNavigate={navigate} />
       <main className="flex-1">
         {route === 'home' && <HomePage onNavigate={navigate} />}

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { StudioImage } from '../components/StudioImage';
-import { ACADEMY_IMAGES, INITIAL_COURSES } from '../data/curriculum';
+import { ACADEMY_IMAGES, FLAGSHIP_PROGRAMME, INITIAL_COURSES } from '../data/curriculum';
 import { db, handleFirestoreError, makeSafeId, OperationType } from '../lib/firebase';
 import type { AppRoute } from '../types/academy';
 
@@ -12,80 +12,58 @@ interface NavProps {
 
 export function AboutPage({ onNavigate }: NavProps) {
   return (
-    <div className="bg-[#0B0B0C] text-[#F4F4F5] min-h-screen">
-      <section className="max-w-7xl mx-auto px-6 py-16 lg:py-24">
-        <div className="max-w-2xl mb-14">
-          <p className="text-xs font-medium text-[#D4A14A] mb-2">About Lukulu Academy</p>
-          <h1 className="font-display text-4xl lg:text-5xl font-semibold tracking-tight mb-5">
-            Practical music education grounded in real label work
+    <div className="bg-[#FAF7F2] text-[#1A1917] min-h-screen">
+      <section className="max-w-7xl mx-auto px-6 py-16 lg:py-20">
+        <div className="max-w-2xl mb-12">
+          <p className="text-xs font-semibold text-[#8E632D] mb-2">About Lukulu Academy</p>
+          <h1 className="font-display text-4xl lg:text-5xl font-semibold tracking-tight mb-4">
+            A serious music education division of Lukulu Recordings
           </h1>
-          <p className="text-base text-[#A1A1AA] leading-relaxed">
-            Lukulu Academy is the online education division of Lukulu Recordings. Our mission is
-            to make disciplined music-production and music-business training accessible through
-            structured lessons, interactive studio tools, and accountable progress tracking.
+          <p className="text-base text-[#57524A] leading-relaxed">
+            Lukulu Academy teaches practical FL Studio music production alongside music business
+            fundamentals so aspiring producers and independent artists can create finished records
+            and manage their careers professionally.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-stretch mb-20">
-          <div className="rounded-xl overflow-hidden border border-[#27272C] min-h-[280px]">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-stretch mb-16">
+          <div className="rounded-xl overflow-hidden border border-[#E4DCD0] min-h-[280px]">
             <StudioImage
               src={ACADEMY_IMAGES.heroStudio}
-              alt="Lukulu Recordings acoustic production studio"
+              alt="Lukulu Recordings production desk"
               className="w-full h-full object-cover"
             />
           </div>
-          <div className="bg-[#17171A] border border-[#27272C] rounded-xl p-8 flex flex-col justify-center space-y-6">
+          <div className="bg-white border border-[#E4DCD0] rounded-xl p-8 flex flex-col justify-center space-y-6">
             <div>
-              <h2 className="font-display text-2xl font-semibold mb-2">Simple outside, powerful inside</h2>
-              <p className="text-sm text-[#A1A1AA] leading-relaxed">
-                Public pages stay focused and clear while every enrolled student unlocks a private
-                learning workspace uniting written theory, knowledge checks, practical DAW briefs,
-                project storage, and direct instructor feedback.
+              <h2 className="font-display text-2xl font-semibold mb-2">Creative craft meets business discipline</h2>
+              <p className="text-sm text-[#57524A] leading-relaxed">
+                Music careers rely on two pillars: releasing strong, well-produced music and
+                understanding ownership, publishing, distribution, contracts, and royalties. We
+                teach both clearly without filler.
               </p>
             </div>
-            <div className="pt-4 border-t border-[#27272C]">
-              <h3 className="font-display text-lg font-semibold mb-2">Why production and business belong together</h3>
-              <p className="text-sm text-[#A1A1AA] leading-relaxed">
-                Knowing how to mix a track solves only half the journey. Understanding copyright,
-                split sheets, collecting societies, distribution timelines, and royalty reconciliation
-                ensures your music remains properly owned and sustainably released.
+            <div className="pt-4 border-t border-[#E4DCD0]">
+              <h3 className="font-display text-lg font-semibold mb-2">Hands-on remote learning</h3>
+              <p className="text-sm text-[#57524A] leading-relaxed">
+                Study at your own pace from anywhere, practise directly inside the Lukulu DAW
+                Simulator, submit real assignments, and track your verified progress over 3 months.
               </p>
             </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-10 border-t border-[#27272C]">
-          <div>
-            <h3 className="font-display text-lg font-semibold mb-2">01. Accessible Standards</h3>
-            <p className="text-sm text-[#A1A1AA] leading-relaxed">
-              Clear explanations without jargon walls, designed for desktop, tablet, and Android study.
-            </p>
-          </div>
-          <div>
-            <h3 className="font-display text-lg font-semibold mb-2">02. Real Creation</h3>
-            <p className="text-sm text-[#A1A1AA] leading-relaxed">
-              Students actively programme beats, write MIDI phrases, arrange songs, and submit projects.
-            </p>
-          </div>
-          <div>
-            <h3 className="font-display text-lg font-semibold mb-2">03. Verified Progress</h3>
-            <p className="text-sm text-[#A1A1AA] leading-relaxed">
-              Lessons are never marked complete just for opening a page—genuine assessments track mastery.
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-16 flex flex-wrap gap-4">
+        <div className="flex flex-wrap gap-4">
           <button
             onClick={() => onNavigate('apply')}
-            className="px-6 py-3 bg-[#D4A14A] text-[#0B0B0C] text-sm font-semibold rounded-lg hover:bg-[#E2B362] transition-colors inline-flex items-center gap-2 cursor-pointer"
+            className="px-6 py-3 bg-[#8E632D] text-white text-sm font-semibold rounded-lg hover:bg-[#765022] inline-flex items-center gap-2 cursor-pointer"
           >
-            Apply for Enrolment
+            Apply Now
             <ArrowRight className="w-4 h-4" />
           </button>
           <button
             onClick={() => onNavigate('courses')}
-            className="px-6 py-3 border border-[#35353C] text-[#F4F4F5] text-sm font-medium rounded-lg hover:border-[#D4A14A]/60 transition-colors cursor-pointer"
+            className="px-6 py-3 bg-white border border-[#CFC4B4] text-[#1A1917] text-sm font-medium rounded-lg hover:border-[#8E632D] cursor-pointer"
           >
             Explore Courses
           </button>
@@ -97,29 +75,27 @@ export function AboutPage({ onNavigate }: NavProps) {
 
 export function CoursesPage({ onNavigate }: NavProps) {
   const [filter, setFilter] = useState<'all' | 'production' | 'business'>('all');
-
   const visibleCourses = INITIAL_COURSES.filter((c) => filter === 'all' || c.category === filter);
 
   return (
-    <div className="bg-[#0B0B0C] text-[#F4F4F5] min-h-screen">
+    <div className="bg-[#FAF7F2] text-[#1A1917] min-h-screen">
       <section className="max-w-7xl mx-auto px-6 py-16 lg:py-20">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <div className="max-w-2xl">
-            <p className="text-xs font-medium text-[#D4A14A] mb-2">Course Catalogue</p>
-            <h1 className="font-display text-4xl lg:text-5xl font-semibold tracking-tight mb-4">
-              Structured curricula built for mastery
+            <p className="text-xs font-semibold text-[#8E632D] mb-2">Courses</p>
+            <h1 className="font-display text-4xl lg:text-5xl font-semibold tracking-tight mb-3">
+              FL Studio Production &amp; Music Business
             </h1>
-            <p className="text-sm lg:text-base text-[#A1A1AA] leading-relaxed">
-              Review module outlines below. Full lesson notes, quizzes, practical assignments, and
-              saved DAW studio exercises are available inside the student portal after approval.
+            <p className="text-sm lg:text-base text-[#57524A] leading-relaxed">
+              Review the full syllabus across both core disciplines. Combined flagship enrolment is
+              3 months, remote and self-paced, at {FLAGSHIP_PROGRAMME.price}.
             </p>
           </div>
 
-          {/* Interactive filter segmented buttons */}
-          <div className="inline-flex items-center gap-1 p-1 bg-[#17171A] border border-[#27272C] rounded-lg self-start shrink-0">
+          <div className="inline-flex items-center gap-1 p-1 bg-[#F3EDE2] border border-[#E4DCD0] rounded-lg self-start shrink-0">
             {[
-              { id: 'all', label: 'All Tracks' },
-              { id: 'production', label: 'Production' },
+              { id: 'all', label: 'All Courses' },
+              { id: 'production', label: 'FL Studio' },
               { id: 'business', label: 'Music Business' },
             ].map((tab) => (
               <button
@@ -127,8 +103,8 @@ export function CoursesPage({ onNavigate }: NavProps) {
                 onClick={() => setFilter(tab.id as 'all' | 'production' | 'business')}
                 className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                   filter === tab.id
-                    ? 'bg-[#D4A14A] text-[#0B0B0C] font-semibold'
-                    : 'text-[#A1A1AA] hover:text-[#F4F4F5]'
+                    ? 'bg-white text-[#1A1917] shadow-xs font-semibold'
+                    : 'text-[#57524A] hover:text-[#1A1917]'
                 }`}
               >
                 {tab.label}
@@ -137,65 +113,68 @@ export function CoursesPage({ onNavigate }: NavProps) {
           </div>
         </div>
 
-        <div className="space-y-12">
+        {/* Flagship summary strip */}
+        <div className="bg-white border border-[#E4DCD0] rounded-xl p-6 mb-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div>
+            <p className="text-xs font-semibold text-[#8E632D] mb-1">Combined Programme</p>
+            <h2 className="font-display text-xl font-semibold">{FLAGSHIP_PROGRAMME.title}</h2>
+            <p className="text-xs text-[#57524A] mt-1">
+              {FLAGSHIP_PROGRAMME.duration} · {FLAGSHIP_PROGRAMME.price} · {FLAGSHIP_PROGRAMME.format}
+            </p>
+          </div>
+          <button
+            onClick={() => onNavigate('apply')}
+            className="px-5 py-2.5 bg-[#8E632D] text-white text-sm font-semibold rounded-lg hover:bg-[#765022] whitespace-nowrap cursor-pointer self-start md:self-auto"
+          >
+            Apply Now
+          </button>
+        </div>
+
+        <div className="space-y-10">
           {visibleCourses.map((course) => (
-            <article
-              key={course.id}
-              className="bg-[#17171A] border border-[#27272C] rounded-xl overflow-hidden"
-            >
+            <article key={course.id} className="bg-white border border-[#E4DCD0] rounded-xl overflow-hidden">
               <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-                <div className="lg:col-span-5 bg-[#121214] min-h-[240px]">
-                  <StudioImage
-                    src={course.imageUrl}
-                    alt={course.title}
-                    className="w-full h-full object-cover"
-                  />
+                <div className="lg:col-span-5 bg-[#F3EDE2] min-h-[220px]">
+                  <StudioImage src={course.imageUrl} alt={course.title} className="w-full h-full object-cover" />
                 </div>
-                <div className="lg:col-span-7 p-8 lg:p-10 flex flex-col justify-between">
+                <div className="lg:col-span-7 p-8 flex flex-col justify-between">
                   <div>
-                    <p className="text-xs text-[#A1A1AA] mb-2">
-                      <span>{course.level}</span>
-                      <span className="mx-2" aria-hidden="true">·</span>
-                      <span>{course.durationLabel}</span>
+                    <p className="text-xs text-[#7A7368] mb-2">
+                      {course.level} · {course.durationLabel}
                     </p>
                     <h2 className="font-display text-3xl font-semibold mb-3">{course.title}</h2>
-                    <p className="text-sm text-[#A1A1AA] leading-relaxed mb-6">{course.description}</p>
+                    <p className="text-sm text-[#57524A] leading-relaxed mb-6">{course.description}</p>
                   </div>
-
                   <div className="flex flex-wrap items-center gap-4">
                     <button
                       onClick={() => onNavigate('apply')}
-                      className="px-5 py-2.5 bg-[#D4A14A] text-[#0B0B0C] text-sm font-semibold rounded-lg hover:bg-[#E2B362] transition-colors inline-flex items-center gap-2 cursor-pointer"
+                      className="px-5 py-2.5 bg-[#8E632D] text-white text-sm font-semibold rounded-lg hover:bg-[#765022] inline-flex items-center gap-2 cursor-pointer"
                     >
-                      Apply for This Track
+                      Apply Now
                       <ArrowRight className="w-4 h-4" />
                     </button>
                     {course.category === 'production' && (
                       <button
                         onClick={() => onNavigate('daw-demo')}
-                        className="text-sm font-medium text-[#A1A1AA] hover:text-[#F4F4F5] transition-colors cursor-pointer"
+                        className="text-sm font-medium text-[#57524A] hover:text-[#1A1917] cursor-pointer"
                       >
-                        Try Lukulu DAW Demo
+                        Try Lukulu DAW Simulator
                       </button>
                     )}
                   </div>
                 </div>
               </div>
 
-              <div className="border-t border-[#27272C] px-8 lg:px-10 py-8 grid grid-cols-1 md:grid-cols-2 gap-8 bg-[#121214]/50">
+              <div className="border-t border-[#E4DCD0] px-8 py-8 grid grid-cols-1 md:grid-cols-2 gap-8 bg-[#FAF7F2]/60">
                 {course.modules.map((mod) => (
-                  <div key={mod.id} className="pt-4 border-t border-[#27272C]">
-                    <h3 className="font-display text-base font-semibold text-[#F4F4F5] mb-1">
-                      {mod.title}
-                    </h3>
-                    <p className="text-xs text-[#A1A1AA] mb-3 leading-relaxed">{mod.summary}</p>
-                    <ul className="space-y-1.5 text-xs text-[#D4D4D8]">
+                  <div key={mod.id} className="pt-4 border-t border-[#E4DCD0]">
+                    <h3 className="font-display text-base font-semibold text-[#1A1917] mb-1">{mod.title}</h3>
+                    <p className="text-xs text-[#57524A] mb-3 leading-relaxed">{mod.summary}</p>
+                    <ul className="space-y-1.5 text-xs text-[#1A1917]">
                       {mod.lessons.map((les) => (
                         <li key={les.id} className="flex items-center justify-between gap-4">
                           <span>{les.title}</span>
-                          <span className="text-[#71717A] whitespace-nowrap shrink-0 tabular-nums">
-                            {les.durationLabel}
-                          </span>
+                          <span className="text-[#7A7368] whitespace-nowrap shrink-0 tabular-nums">{les.durationLabel}</span>
                         </li>
                       ))}
                     </ul>
@@ -211,91 +190,67 @@ export function CoursesPage({ onNavigate }: NavProps) {
 }
 
 export function HowItWorksPage({ onNavigate }: NavProps) {
-  const stages = [
+  const steps = [
     {
       num: '01.',
-      title: 'Apply & Create Your Account',
-      body: 'Sign in securely with Google and submit your enrolment application selecting FL Studio Music Production, Music Business, or both. Include your background and learning goals.',
+      title: 'Apply Online',
+      body: 'Sign in with Google and submit your enrolment application selecting the combined programme or your primary focus track.',
     },
     {
       num: '02.',
-      title: 'Administrator Review & Approval',
-      body: 'Lukulu Academy reviews each application individually inside the admissions dashboard. Once approved, your student portal automatically unlocks full course materials and progress tracking.',
+      title: 'Enrolment Approval',
+      body: 'An academy administrator reviews your application and activates your Student Hub access.',
     },
     {
       num: '03.',
-      title: 'Learn in Theory Mode',
-      body: 'Work through structured notes, key terms, listening guides, and knowledge checks. Objective questions are auto-graded immediately, and written answers go to instructors for feedback.',
+      title: 'Study Theory & Practise in the DAW Simulator',
+      body: 'Learn FL Studio production concepts and music business modules at your own pace. Complete hands-on tasks such as M02 — Rhythm & Drums (Afro House, 2 weeks, 8-bar beat, 70% pass mark).',
     },
     {
       num: '04.',
-      title: 'Create in Practical Mode & Lukulu DAW Studio',
-      body: 'Every production module connects to an interactive studio assignment. Switch between Guided Mode (instructions and hints), Practice Mode, or Assessment Mode as you save projects to your account.',
-    },
-    {
-      num: '05.',
-      title: 'Submit, Receive Feedback & Earn Certificates',
-      body: 'Submit your saved DAW projects or written responses. Instructors review submissions, mark revisions or passes, and issue verified Lukulu Academy certificates upon completion.',
+      title: 'Submit Projects & Track Progress',
+      body: 'Save your simulator projects to your account, submit assignments, receive instructor feedback, and track verified completion progress.',
     },
   ];
 
   return (
-    <div className="bg-[#0B0B0C] text-[#F4F4F5] min-h-screen">
-      <section className="max-w-5xl mx-auto px-6 py-16 lg:py-24">
-        <div className="max-w-2xl mb-14">
-          <p className="text-xs font-medium text-[#D4A14A] mb-2">How Learning Works</p>
+    <div className="bg-[#FAF7F2] text-[#1A1917] min-h-screen">
+      <section className="max-w-5xl mx-auto px-6 py-16 lg:py-20">
+        <div className="max-w-2xl mb-12">
+          <p className="text-xs font-semibold text-[#8E632D] mb-2">How It Works</p>
           <h1 className="font-display text-4xl lg:text-5xl font-semibold tracking-tight mb-4">
-            A clear path from application to mastery
+            Remote, self-paced, and built around real work
           </h1>
-          <p className="text-base text-[#A1A1AA] leading-relaxed">
-            Every part of Lukulu Academy works across desktop, tablet, and Android devices so you
-            can study theory on the move and run full studio sessions on larger screens.
+          <p className="text-base text-[#57524A] leading-relaxed">
+            Lessons, progress tracking, and business study work smoothly on mobile phones. For the
+            fullest DAW simulator workspace, we recommend a desktop computer, laptop, or tablet.
           </p>
         </div>
 
-        <div className="divide-y divide-[#27272C] border-y border-[#27272C]">
-          {stages.map((stage) => (
-            <div key={stage.num} className="py-8 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8">
+        <div className="bg-white border border-[#E4DCD0] rounded-xl divide-y divide-[#E4DCD0]">
+          {steps.map((s) => (
+            <div key={s.num} className="p-6 lg:p-8 grid grid-cols-1 md:grid-cols-12 gap-4">
               <div className="md:col-span-4">
-                <p className="font-mono text-sm text-[#D4A14A] mb-1">{stage.num}</p>
-                <h2 className="font-display text-xl font-semibold">{stage.title}</h2>
+                <p className="font-mono text-sm text-[#8E632D] mb-1">{s.num}</p>
+                <h2 className="font-display text-xl font-semibold">{s.title}</h2>
               </div>
-              <p className="md:col-span-8 text-sm text-[#A1A1AA] leading-relaxed self-center">
-                {stage.body}
-              </p>
+              <p className="md:col-span-8 text-sm text-[#57524A] leading-relaxed self-center">{s.body}</p>
             </div>
           ))}
         </div>
 
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-[#17171A] border border-[#27272C] rounded-xl p-6">
-            <h3 className="font-display text-lg font-semibold mb-2">Desktop & Tablet Studio</h3>
-            <p className="text-sm text-[#A1A1AA] leading-relaxed">
-              Full Channel Rack, Step Sequencer, Piano Roll, Playlist arrangement grid, Mixer faders,
-              WAV export, and docked instructions panel.
-            </p>
-          </div>
-          <div className="bg-[#17171A] border border-[#27272C] rounded-xl p-6">
-            <h3 className="font-display text-lg font-semibold mb-2">Android & Mobile Companion</h3>
-            <p className="text-sm text-[#A1A1AA] leading-relaxed">
-              Seamless access to theory lessons, revision notes, knowledge checks, assignment
-              instructions, progress charts, and instructor feedback from your phone.
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-12 flex flex-wrap gap-4">
+        <div className="mt-10 flex flex-wrap gap-4">
           <button
             onClick={() => onNavigate('apply')}
-            className="px-6 py-3 bg-[#D4A14A] text-[#0B0B0C] text-sm font-semibold rounded-lg hover:bg-[#E2B362] transition-colors cursor-pointer"
+            className="px-6 py-3 bg-[#8E632D] text-white text-sm font-semibold rounded-lg hover:bg-[#765022] cursor-pointer"
           >
-            Start Application
+            Apply Now
           </button>
           <button
             onClick={() => onNavigate('daw-demo')}
-            className="px-6 py-3 border border-[#35353C] text-[#F4F4F5] text-sm font-medium rounded-lg hover:border-[#D4A14A]/60 transition-colors cursor-pointer"
+            className="px-6 py-3 bg-white border border-[#CFC4B4] text-[#1A1917] text-sm font-medium rounded-lg hover:border-[#8E632D] cursor-pointer"
           >
-            Try Guest DAW Demo
+            Open DAW Simulator
           </button>
         </div>
       </section>
@@ -334,7 +289,6 @@ export function ContactPage() {
 
     setSubmitting(true);
     const id = makeSafeId('msg');
-    const path = `contactMessages/${id}`;
     try {
       await setDoc(doc(db, 'contactMessages', id), {
         name: name.trim().slice(0, 120),
@@ -351,51 +305,51 @@ export function ContactPage() {
       setMessage('');
     } catch (err) {
       setError('Unable to send your message right now. Please try again later.');
-      handleFirestoreError(err, OperationType.CREATE, path);
+      handleFirestoreError(err, OperationType.CREATE, `contactMessages/${id}`);
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="bg-[#0B0B0C] text-[#F4F4F5] min-h-screen">
-      <section className="max-w-5xl mx-auto px-6 py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12">
+    <div className="bg-[#FAF7F2] text-[#1A1917] min-h-screen">
+      <section className="max-w-5xl mx-auto px-6 py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-12">
         <div className="lg:col-span-5">
-          <p className="text-xs font-medium text-[#D4A14A] mb-2">Contact Office</p>
+          <p className="text-xs font-semibold text-[#8E632D] mb-2">Contact</p>
           <h1 className="font-display text-4xl font-semibold tracking-tight mb-4">
             Speak with Lukulu Academy
           </h1>
-          <p className="text-sm text-[#A1A1AA] leading-relaxed mb-8">
-            Questions about admissions, course readiness, institutional partnerships, or technical
-            support? Send a message directly to our academy team.
+          <p className="text-sm text-[#57524A] leading-relaxed mb-8">
+            Questions about the 3-month combined programme, FL Studio learning, or Music Business
+            modules? Send an inquiry directly to our team.
           </p>
-          <div className="space-y-4 text-sm border-t border-[#27272C] pt-6">
+          <div className="space-y-4 text-sm border-t border-[#E4DCD0] pt-6">
             <div>
-              <p className="text-xs text-[#71717A] mb-0.5">Parent Label</p>
-              <p className="text-[#F4F4F5]">Lukulu Recordings</p>
+              <p className="text-xs text-[#7A7368] mb-0.5">Parent Brand</p>
+              <p className="text-[#1A1917] font-medium">Lukulu Recordings</p>
             </div>
             <div>
-              <p className="text-xs text-[#71717A] mb-0.5">Study Format</p>
-              <p className="text-[#F4F4F5]">Remote Online · Desktop, Tablet & Android</p>
+              <p className="text-xs text-[#7A7368] mb-0.5">Combined Programme</p>
+              <p className="text-[#1A1917]">{FLAGSHIP_PROGRAMME.duration} · {FLAGSHIP_PROGRAMME.price}</p>
             </div>
             <div>
-              <p className="text-xs text-[#71717A] mb-0.5">Admissions Policy</p>
-              <p className="text-[#F4F4F5]">Individual review upon application submission</p>
+              <p className="text-xs text-[#7A7368] mb-0.5">Format</p>
+              <p className="text-[#1A1917]">{FLAGSHIP_PROGRAMME.format}</p>
             </div>
           </div>
         </div>
 
-        <div className="lg:col-span-7 bg-[#17171A] border border-[#27272C] rounded-xl p-8">
+        <div className="lg:col-span-7 bg-white border border-[#E4DCD0] rounded-xl p-8">
           {sent ? (
             <div className="py-10 text-center">
-              <CheckCircle2 className="w-10 h-10 text-[#D4A14A] mx-auto mb-3" />
+              <CheckCircle2 className="w-10 h-10 text-[#8E632D] mx-auto mb-3" />
               <h2 className="font-display text-2xl font-semibold mb-2">Message received</h2>
-              <p className="text-sm text-[#A1A1AA] max-w-sm mx-auto mb-6">
-                Thank you for reaching out. An academy administrator can now review your inquiry.
+              <p className="text-sm text-[#57524A] max-w-sm mx-auto mb-6">
+                Thank you for contacting Lukulu Academy. Our team will respond as soon as possible.
               </p>
               <button
                 onClick={() => setSent(false)}
-                className="px-5 py-2.5 border border-[#35353C] rounded-lg text-sm font-medium hover:border-[#D4A14A]/60 transition-colors cursor-pointer"
+                className="px-5 py-2.5 border border-[#CFC4B4] rounded-lg text-sm font-medium hover:border-[#8E632D] cursor-pointer"
               >
                 Send another message
               </button>
@@ -404,7 +358,7 @@ export function ContactPage() {
             <form onSubmit={handleSubmit} className="space-y-5" noValidate>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#D4D4D8] mb-1.5" htmlFor="contact-name">
+                  <label className="block text-xs font-medium text-[#1A1917] mb-1.5" htmlFor="contact-name">
                     Full Name
                   </label>
                   <input
@@ -413,12 +367,12 @@ export function ContactPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     maxLength={120}
-                    placeholder="Thabo Mokoena"
-                    className="w-full px-3.5 py-2.5 bg-[#0F0F11] border border-[#27272C] rounded-lg text-sm text-[#F4F4F5] placeholder-[#71717A] focus:border-[#D4A14A]"
+                    placeholder="Your name"
+                    className="w-full px-3.5 py-2.5 bg-[#FAF7F2] border border-[#E4DCD0] rounded-lg text-sm text-[#1A1917] placeholder-[#7A7368] focus:border-[#8E632D]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#D4D4D8] mb-1.5" htmlFor="contact-email">
+                  <label className="block text-xs font-medium text-[#1A1917] mb-1.5" htmlFor="contact-email">
                     Email Address
                   </label>
                   <input
@@ -428,12 +382,12 @@ export function ContactPage() {
                     onChange={(e) => setEmail(e.target.value)}
                     maxLength={200}
                     placeholder="you@example.com"
-                    className="w-full px-3.5 py-2.5 bg-[#0F0F11] border border-[#27272C] rounded-lg text-sm text-[#F4F4F5] placeholder-[#71717A] focus:border-[#D4A14A]"
+                    className="w-full px-3.5 py-2.5 bg-[#FAF7F2] border border-[#E4DCD0] rounded-lg text-sm text-[#1A1917] placeholder-[#7A7368] focus:border-[#8E632D]"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#D4D4D8] mb-1.5" htmlFor="contact-subject">
+                <label className="block text-xs font-medium text-[#1A1917] mb-1.5" htmlFor="contact-subject">
                   Subject
                 </label>
                 <input
@@ -442,12 +396,12 @@ export function ContactPage() {
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   maxLength={180}
-                  placeholder="Course readiness or admissions question"
-                  className="w-full px-3.5 py-2.5 bg-[#0F0F11] border border-[#27272C] rounded-lg text-sm text-[#F4F4F5] placeholder-[#71717A] focus:border-[#D4A14A]"
+                  placeholder="Enrolment or course inquiry"
+                  className="w-full px-3.5 py-2.5 bg-[#FAF7F2] border border-[#E4DCD0] rounded-lg text-sm text-[#1A1917] placeholder-[#7A7368] focus:border-[#8E632D]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#D4D4D8] mb-1.5" htmlFor="contact-message">
+                <label className="block text-xs font-medium text-[#1A1917] mb-1.5" htmlFor="contact-message">
                   Message
                 </label>
                 <textarea
@@ -456,19 +410,15 @@ export function ContactPage() {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   maxLength={2000}
-                  placeholder="How can our team assist you?"
-                  className="w-full px-3.5 py-2.5 bg-[#0F0F11] border border-[#27272C] rounded-lg text-sm text-[#F4F4F5] placeholder-[#71717A] focus:border-[#D4A14A] resize-none"
+                  placeholder="How can we help?"
+                  className="w-full px-3.5 py-2.5 bg-[#FAF7F2] border border-[#E4DCD0] rounded-lg text-sm text-[#1A1917] placeholder-[#7A7368] focus:border-[#8E632D] resize-none"
                 />
               </div>
-              {error && (
-                <p className="text-xs text-red-400" role="alert">
-                  {error}
-                </p>
-              )}
+              {error && <p className="text-xs text-red-700" role="alert">{error}</p>}
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-6 py-2.5 bg-[#D4A14A] text-[#0B0B0C] text-sm font-semibold rounded-lg hover:bg-[#E2B362] disabled:opacity-60 transition-colors cursor-pointer"
+                className="px-6 py-2.5 bg-[#8E632D] text-white text-sm font-semibold rounded-lg hover:bg-[#765022] disabled:opacity-60 cursor-pointer"
               >
                 {submitting ? 'Sending...' : 'Send Message'}
               </button>

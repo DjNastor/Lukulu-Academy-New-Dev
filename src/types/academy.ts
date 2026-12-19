@@ -56,6 +56,10 @@ export interface PracticalAssignment {
   id: string;
   courseId: string;
   moduleId: string;
+  moduleCode?: string;
+  genre?: string;
+  durationLabel?: string;
+  passingScore?: number;
   title: string;
   objective: string;
   instructions: string;
@@ -168,13 +172,15 @@ export interface ActivityLogRecord {
 
 export type DawTrackType =
   | 'kick'
+  | 'snare'
   | 'clap'
   | 'hat'
   | 'openhat'
   | 'perc'
   | 'bass'
   | 'chord'
-  | 'lead';
+  | 'lead'
+  | 'sample';
 
 export interface DawTrack {
   id: string;
@@ -187,6 +193,10 @@ export interface DawTrack {
   reverb: number;
   delay: number;
   cutoff: number;
+  eqLow?: number;   // -12 to +12 dB
+  eqMid?: number;   // -12 to +12 dB
+  eqHigh?: number;  // -12 to +12 dB
+  customSampleName?: string;
   steps: boolean[];
 }
 
@@ -194,7 +204,7 @@ export interface PianoRollNote {
   id: string;
   trackId: string;
   pitch: number; // MIDI note number (e.g. 60 = C4)
-  step: number; // 0..15 (16th-note step)
+  step: number; // 0..31
   length: number; // in 16th-note steps (1..8)
   velocity: number; // 0.1..1
 }
@@ -212,6 +222,7 @@ export interface DawPatternPayload {
   notes: PianoRollNote[];
   playlist: PlaylistBlock[];
   masterVolume: number;
+  patternLength?: 16 | 32;
 }
 
 export interface DawProjectRecord {
@@ -224,6 +235,21 @@ export interface DawProjectRecord {
   patternPayload: DawPatternPayload;
   createdAt?: unknown;
   updatedAt?: unknown;
+}
+
+export interface LearningResourceItem {
+  id: string;
+  title: string;
+  category: 'Production' | 'Music Business' | 'Templates';
+  description: string;
+  format: string;
+}
+
+export interface AnnouncementItem {
+  id: string;
+  title: string;
+  date: string;
+  body: string;
 }
 
 export type AppRoute =
@@ -245,6 +271,10 @@ export type PortalSection =
   | 'practical'
   | 'daw'
   | 'assignments'
+  | 'projects'
   | 'progress'
+  | 'resources'
+  | 'announcements'
   | 'certificates'
+  | 'support'
   | 'settings';

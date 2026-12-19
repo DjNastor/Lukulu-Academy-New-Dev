@@ -35,7 +35,15 @@ interface ContactMsg {
   status: 'new' | 'resolved';
 }
 
-type AdminTab = 'overview' | 'applications' | 'students' | 'submissions' | 'certificates' | 'pricing' | 'messages' | 'daw-dev';
+type AdminTab =
+  | 'overview'
+  | 'applications'
+  | 'students'
+  | 'submissions'
+  | 'certificates'
+  | 'pricing'
+  | 'messages'
+  | 'daw-dev';
 
 export function AdminDashboard({ onNavigate }: { onNavigate: (route: AppRoute) => void }) {
   const { user, isAdmin, isInstructor, signOutUser } = useAuth();
@@ -52,7 +60,7 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (route: AppRoute) =
   const [subFeedback, setSubFeedback] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState<string | null>(null);
 
-  // Private tuition config (admin only, never public)
+  // Private tuition config (admin only)
   const [privateCourseId, setPrivateCourseId] = useState(INITIAL_COURSES[0].id);
   const [privateAmount, setPrivateAmount] = useState('');
   const [privateCurrency, setPrivateCurrency] = useState('ZAR');
@@ -96,18 +104,18 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (route: AppRoute) =
 
   if (!user || !isInstructor) {
     return (
-      <div className="min-h-screen bg-[#0B0B0C] text-[#F4F4F5] flex items-center justify-center p-6">
-        <div className="max-w-md w-full bg-[#17171A] border border-[#27272C] rounded-xl p-8 text-center">
-          <Lock className="w-8 h-8 text-[#D4A14A] mx-auto mb-3" />
+      <div className="min-h-screen bg-[#FAF7F2] text-[#1A1917] flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-8 text-center">
+          <Lock className="w-8 h-8 text-[#8E632D] mx-auto mb-3" />
           <h1 className="font-display text-2xl font-semibold mb-2">Restricted Area</h1>
-          <p className="text-sm text-[#A1A1AA] mb-6">
+          <p className="text-sm text-[#57524A] mb-6">
             The administration and instructor workspace is only accessible to authorised Lukulu Academy staff.
           </p>
           <button
             onClick={() => onNavigate('portal')}
-            className="px-5 py-2.5 bg-[#D4A14A] text-[#0B0B0C] text-sm font-semibold rounded-lg cursor-pointer"
+            className="px-5 py-2.5 bg-[#1A1917] text-[#FAF7F2] hover:bg-[#8E632D] text-sm font-semibold rounded-lg transition-colors cursor-pointer"
           >
-            Return to Student Portal
+            Return to Student Hub
           </button>
         </div>
       </div>
@@ -115,12 +123,7 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (route: AppRoute) =
   }
 
   if (tab === 'daw-dev') {
-    return (
-      <LukuluDawStudio
-        environment="developer"
-        onExit={() => setTab('overview')}
-      />
-    );
+    return <LukuluDawStudio environment="developer" onExit={() => setTab('overview')} />;
   }
 
   const handleReviewApplication = async (app: EnrolmentApplication, status: 'approved' | 'rejected') => {
@@ -216,7 +219,7 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (route: AppRoute) =
         billingNotes: privateNotes.trim().slice(0, 1000),
         updatedAt: serverTimestamp(),
       });
-      setNotice('Private tuition configuration saved (hidden from public site).');
+      setNotice('Private tuition configuration saved.');
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, path);
     }
@@ -244,24 +247,28 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (route: AppRoute) =
     ...(isAdmin
       ? [
           { id: 'pricing' as AdminTab, label: 'Private Tuition Config', icon: Settings },
-          { id: 'messages' as AdminTab, label: `Messages (${messages.filter((m) => m.status === 'new').length})`, icon: Mail },
+          {
+            id: 'messages' as AdminTab,
+            label: `Messages (${messages.filter((m) => m.status === 'new').length})`,
+            icon: Mail,
+          },
         ]
       : []),
     { id: 'daw-dev', label: 'DAW Dev Console', icon: Wrench },
   ];
 
   return (
-    <div className="min-h-screen bg-[#0B0B0C] text-[#F4F4F5] flex">
-      <aside className="hidden md:flex w-64 shrink-0 flex-col bg-[#121214] border-r border-[#27272C] sticky top-0 h-screen">
-        <div className="h-16 px-5 flex items-center border-b border-[#27272C]">
+    <div className="min-h-screen bg-[#FAF7F2] text-[#1A1917] flex">
+      <aside className="hidden md:flex w-64 shrink-0 flex-col bg-[#F3EDE2] border-r border-[#E4DCD0] sticky top-0 h-screen">
+        <div className="h-16 px-5 flex items-center border-b border-[#E4DCD0]">
           <button
             onClick={() => onNavigate('home')}
-            className="font-display text-sm font-semibold tracking-wide text-[#D4A14A] cursor-pointer"
+            className="font-display text-sm font-semibold tracking-wide text-[#8E632D] cursor-pointer"
           >
             LUKULU ADMIN
           </button>
         </div>
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+        <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -270,8 +277,8 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (route: AppRoute) =
                 onClick={() => setTab(item.id)}
                 className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
                   tab === item.id
-                    ? 'bg-[#1E1E22] text-[#D4A14A]'
-                    : 'text-[#A1A1AA] hover:text-[#F4F4F5] hover:bg-[#17171A]'
+                    ? 'bg-[#FFFFFF] text-[#8E632D] border border-[#E4DCD0] shadow-xs'
+                    : 'text-[#57524A] hover:text-[#1A1917] hover:bg-[#FFFFFF]/60'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
@@ -280,19 +287,19 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (route: AppRoute) =
             );
           })}
         </nav>
-        <div className="p-3 border-t border-[#27272C] space-y-1">
+        <div className="p-3 border-t border-[#E4DCD0] space-y-1">
           <button
             onClick={() => onNavigate('portal')}
-            className="w-full text-left px-3 py-2 text-xs text-[#A1A1AA] hover:text-[#F4F4F5] cursor-pointer"
+            className="w-full text-left px-3 py-2 text-xs text-[#57524A] hover:text-[#1A1917] cursor-pointer"
           >
-            Student Portal View
+            Student Hub View
           </button>
           <button
             onClick={() => {
               void signOutUser();
               onNavigate('home');
             }}
-            className="w-full flex items-center gap-2 px-3 py-2 text-xs text-[#A1A1AA] hover:text-[#F4F4F5] cursor-pointer"
+            className="w-full flex items-center gap-2 px-3 py-2 text-xs text-[#57524A] hover:text-[#1A1917] cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
             Sign Out
@@ -301,22 +308,24 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (route: AppRoute) =
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 px-6 bg-[#0F0F11] border-b border-[#27272C] flex items-center justify-between gap-4">
-          <h1 className="font-display text-lg font-semibold">Instructor & Administration Portal</h1>
-          <div className="flex items-center gap-3 text-xs text-[#A1A1AA]">
-            {notice && <span className="text-[#D4A14A]">{notice}</span>}
+        <header className="h-16 px-6 bg-[#FFFFFF]/90 backdrop-blur-xs border-b border-[#E4DCD0] flex items-center justify-between gap-4">
+          <h1 className="font-display text-lg font-semibold text-[#1A1917]">
+            Instructor & Administration Portal
+          </h1>
+          <div className="flex items-center gap-3 text-xs text-[#57524A]">
+            {notice && <span className="text-[#8E632D] font-medium">{notice}</span>}
             <span>{isAdmin ? 'Administrator' : 'Instructor'}</span>
           </div>
         </header>
 
         {/* Mobile tab row */}
-        <div className="md:hidden flex overflow-x-auto gap-1 p-2 bg-[#121214] border-b border-[#27272C]">
+        <div className="md:hidden flex overflow-x-auto gap-1 p-2 bg-[#F3EDE2] border-b border-[#E4DCD0]">
           {navItems.map((item) => (
             <button
               key={item.id}
               onClick={() => setTab(item.id)}
               className={`px-3 py-1.5 text-xs rounded whitespace-nowrap ${
-                tab === item.id ? 'bg-[#1E1E22] text-[#D4A14A]' : 'text-[#A1A1AA]'
+                tab === item.id ? 'bg-[#FFFFFF] text-[#8E632D] font-medium border border-[#E4DCD0]' : 'text-[#57524A]'
               }`}
             >
               {item.label}
@@ -326,64 +335,74 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (route: AppRoute) =
 
         <main className="p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-8">
           {loading ? (
-            <p className="text-sm text-[#A1A1AA]">Loading academy records...</p>
+            <p className="text-sm text-[#57524A]">Loading academy records...</p>
           ) : (
             <>
               {tab === 'overview' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                  <div className="bg-[#17171A] border border-[#27272C] rounded-xl p-6">
-                    <p className="text-xs text-[#A1A1AA]">Pending Applications</p>
-                    <p className="font-mono text-3xl font-semibold text-[#D4A14A] mt-1 tabular-nums">{pendingAppsCount}</p>
+                  <div className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-6">
+                    <p className="text-xs text-[#57524A]">Pending Applications</p>
+                    <p className="font-mono text-3xl font-semibold text-[#8E632D] mt-1 tabular-nums">
+                      {pendingAppsCount}
+                    </p>
                   </div>
-                  <div className="bg-[#17171A] border border-[#27272C] rounded-xl p-6">
-                    <p className="text-xs text-[#A1A1AA]">Registered Accounts</p>
-                    <p className="font-mono text-3xl font-semibold mt-1 tabular-nums">{students.length}</p>
+                  <div className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-6">
+                    <p className="text-xs text-[#57524A]">Registered Accounts</p>
+                    <p className="font-mono text-3xl font-semibold text-[#1A1917] mt-1 tabular-nums">
+                      {students.length}
+                    </p>
                   </div>
-                  <div className="bg-[#17171A] border border-[#27272C] rounded-xl p-6">
-                    <p className="text-xs text-[#A1A1AA]">Submissions Awaiting Review</p>
-                    <p className="font-mono text-3xl font-semibold mt-1 tabular-nums">{openSubsCount + pendingWrittenCount}</p>
+                  <div className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-6">
+                    <p className="text-xs text-[#57524A]">Submissions Awaiting Review</p>
+                    <p className="font-mono text-3xl font-semibold text-[#1A1917] mt-1 tabular-nums">
+                      {openSubsCount + pendingWrittenCount}
+                    </p>
                   </div>
-                  <div className="bg-[#17171A] border border-[#27272C] rounded-xl p-6">
-                    <p className="text-xs text-[#A1A1AA]">Certificates Issued</p>
-                    <p className="font-mono text-3xl font-semibold mt-1 tabular-nums">{certificates.length}</p>
+                  <div className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-6">
+                    <p className="text-xs text-[#57524A]">Certificates Issued</p>
+                    <p className="font-mono text-3xl font-semibold text-[#1A1917] mt-1 tabular-nums">
+                      {certificates.length}
+                    </p>
                   </div>
                 </div>
               )}
 
               {tab === 'applications' && (
                 <div className="space-y-4">
-                  <h2 className="font-display text-xl font-semibold">Enrolment Applications</h2>
+                  <h2 className="font-display text-xl font-semibold text-[#1A1917]">Enrolment Applications</h2>
                   {applications.length === 0 ? (
-                    <p className="text-sm text-[#A1A1AA]">No applications received yet.</p>
+                    <p className="text-sm text-[#57524A]">No applications received yet.</p>
                   ) : (
                     applications.map((app) => (
-                      <div key={app.id} className="bg-[#17171A] border border-[#27272C] rounded-xl p-6 space-y-3">
+                      <div key={app.id} className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-6 space-y-3">
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div>
-                            <h3 className="text-base font-semibold">{app.fullName}</h3>
-                            <p className="text-xs text-[#A1A1AA]">{app.email} · {app.courseTitle} · {app.experienceLevel}</p>
+                            <h3 className="text-base font-semibold text-[#1A1917]">{app.fullName}</h3>
+                            <p className="text-xs text-[#57524A]">
+                              {app.email} · {app.courseTitle} · {app.experienceLevel}
+                            </p>
                           </div>
-                          <span className="text-xs capitalize text-[#D4A14A]">{app.status}</span>
+                          <span className="text-xs capitalize font-medium text-[#8E632D]">{app.status}</span>
                         </div>
-                        <p className="text-sm text-[#D4D4D8]">{app.goals}</p>
+                        <p className="text-sm text-[#3F3A34]">{app.goals}</p>
                         <input
                           type="text"
                           value={reviewNotes[app.id] ?? app.reviewerNotes ?? ''}
                           onChange={(e) => setReviewNotes((prev) => ({ ...prev, [app.id]: e.target.value }))}
                           placeholder="Reviewer note (visible to applicant)"
-                          className="w-full px-3.5 py-2 bg-[#0B0B0C] border border-[#27272C] rounded-lg text-xs text-[#F4F4F5]"
+                          className="w-full px-3.5 py-2 bg-[#FAF7F2] border border-[#E4DCD0] rounded-lg text-xs text-[#1A1917]"
                         />
                         <div className="flex flex-wrap gap-2">
                           <button
                             onClick={() => void handleReviewApplication(app, 'approved')}
-                            className="px-4 py-2 bg-[#D4A14A] text-[#0B0B0C] text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 cursor-pointer"
+                            className="px-4 py-2 bg-[#1A1917] text-[#FAF7F2] hover:bg-[#8E632D] text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             Approve & Enrol
                           </button>
                           <button
                             onClick={() => void handleReviewApplication(app, 'rejected')}
-                            className="px-4 py-2 border border-[#35353C] text-xs text-red-400 rounded-lg inline-flex items-center gap-1.5 cursor-pointer"
+                            className="px-4 py-2 border border-[#E4DCD0] text-xs text-red-700 hover:border-red-300 rounded-lg inline-flex items-center gap-1.5 cursor-pointer"
                           >
                             <XCircle className="w-3.5 h-3.5" />
                             Decline
@@ -396,22 +415,22 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (route: AppRoute) =
               )}
 
               {tab === 'students' && (
-                <div className="bg-[#17171A] border border-[#27272C] rounded-xl p-6 overflow-x-auto">
-                  <h2 className="font-display text-lg font-semibold mb-4">Student Roster</h2>
+                <div className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-6 overflow-x-auto">
+                  <h2 className="font-display text-lg font-semibold text-[#1A1917] mb-4">Student Roster</h2>
                   <table className="w-full text-sm text-left">
-                    <thead className="text-xs text-[#71717A] border-b border-[#27272C]">
+                    <thead className="text-xs text-[#787166] border-b border-[#E4DCD0]">
                       <tr>
                         <th className="py-2 pr-4 font-medium">Name</th>
                         <th className="py-2 pr-4 font-medium">Email</th>
                         <th className="py-2 font-medium">Enrolment</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#27272C]">
+                    <tbody className="divide-y divide-[#E4DCD0]">
                       {students.map((s) => (
                         <tr key={s.uid}>
-                          <td className="py-3 pr-4 text-xs text-[#F4F4F5]">{s.displayName}</td>
-                          <td className="py-3 pr-4 text-xs text-[#A1A1AA]">{s.email}</td>
-                          <td className="py-3 text-xs text-[#D4A14A] capitalize">{s.enrolmentStatus}</td>
+                          <td className="py-3 pr-4 text-xs text-[#1A1917]">{s.displayName}</td>
+                          <td className="py-3 pr-4 text-xs text-[#57524A]">{s.email}</td>
+                          <td className="py-3 text-xs text-[#8E632D] font-medium capitalize">{s.enrolmentStatus}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -422,37 +441,41 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (route: AppRoute) =
               {tab === 'submissions' && (
                 <div className="space-y-6">
                   <div className="space-y-4">
-                    <h2 className="font-display text-xl font-semibold">Practical DAW Submissions</h2>
+                    <h2 className="font-display text-xl font-semibold text-[#1A1917]">Practical DAW Submissions</h2>
                     {submissions.length === 0 ? (
-                      <p className="text-sm text-[#A1A1AA]">No practical submissions yet.</p>
+                      <p className="text-sm text-[#57524A]">No practical submissions yet.</p>
                     ) : (
                       submissions.map((sub) => (
-                        <div key={sub.id} className="bg-[#17171A] border border-[#27272C] rounded-xl p-5 space-y-3">
+                        <div key={sub.id} className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-5 space-y-3">
                           <div className="flex items-center justify-between">
                             <div>
-                              <p className="text-sm font-semibold">{sub.assignmentTitle}</p>
-                              <p className="text-xs text-[#A1A1AA]">{sub.studentName} · Project: {sub.projectTitle || 'None'}</p>
+                              <p className="text-sm font-semibold text-[#1A1917]">{sub.assignmentTitle}</p>
+                              <p className="text-xs text-[#57524A]">
+                                {sub.studentName} · Project: {sub.projectTitle || 'None'}
+                              </p>
                             </div>
-                            <span className="text-xs text-[#D4A14A] capitalize">{sub.status.replace('_', ' ')}</span>
+                            <span className="text-xs font-medium text-[#8E632D] capitalize">
+                              {sub.status.replace('_', ' ')}
+                            </span>
                           </div>
-                          {sub.notes && <p className="text-xs text-[#D4D4D8]">{sub.notes}</p>}
+                          {sub.notes && <p className="text-xs text-[#3F3A34]">{sub.notes}</p>}
                           <textarea
                             rows={2}
                             value={subFeedback[sub.id] ?? sub.feedback ?? ''}
                             onChange={(e) => setSubFeedback((prev) => ({ ...prev, [sub.id]: e.target.value }))}
                             placeholder="Write actionable studio feedback..."
-                            className="w-full px-3 py-2 bg-[#0B0B0C] border border-[#27272C] rounded-lg text-xs text-[#F4F4F5] resize-none"
+                            className="w-full px-3 py-2 bg-[#FAF7F2] border border-[#E4DCD0] rounded-lg text-xs text-[#1A1917] resize-none"
                           />
                           <div className="flex gap-2">
                             <button
                               onClick={() => void handleReviewSubmission(sub, 'passed')}
-                              className="px-4 py-1.5 bg-[#D4A14A] text-[#0B0B0C] text-xs font-semibold rounded-lg cursor-pointer"
+                              className="px-4 py-1.5 bg-[#1A1917] text-[#FAF7F2] hover:bg-[#8E632D] text-xs font-semibold rounded-lg transition-colors cursor-pointer"
                             >
                               Mark Passed
                             </button>
                             <button
                               onClick={() => void handleReviewSubmission(sub, 'revision_requested')}
-                              className="px-4 py-1.5 border border-[#35353C] text-xs rounded-lg cursor-pointer"
+                              className="px-4 py-1.5 border border-[#E4DCD0] text-xs text-[#1A1917] hover:border-[#8E632D] rounded-lg cursor-pointer"
                             >
                               Request Revision
                             </button>
@@ -463,17 +486,17 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (route: AppRoute) =
                   </div>
 
                   <div className="space-y-4">
-                    <h2 className="font-display text-xl font-semibold">Written Assessment Responses</h2>
+                    <h2 className="font-display text-xl font-semibold text-[#1A1917]">Written Assessment Responses</h2>
                     {attempts.filter((a) => a.writtenAnswer).length === 0 ? (
-                      <p className="text-sm text-[#A1A1AA]">No written responses awaiting review.</p>
+                      <p className="text-sm text-[#57524A]">No written responses awaiting review.</p>
                     ) : (
                       attempts
                         .filter((a) => a.writtenAnswer)
                         .map((att) => (
-                          <div key={att.id} className="bg-[#17171A] border border-[#27272C] rounded-xl p-5 space-y-3">
-                            <p className="text-sm font-semibold">{att.lessonTitle || att.lessonId}</p>
-                            <p className="text-xs text-[#A1A1AA]">{att.studentName || att.userId}</p>
-                            <p className="text-xs text-[#D4D4D8] bg-[#121214] p-3 rounded-lg border border-[#27272C]">
+                          <div key={att.id} className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-5 space-y-3">
+                            <p className="text-sm font-semibold text-[#1A1917]">{att.lessonTitle || att.lessonId}</p>
+                            <p className="text-xs text-[#57524A]">{att.studentName || att.userId}</p>
+                            <p className="text-xs text-[#3F3A34] bg-[#FAF7F2] p-3 rounded-lg border border-[#E4DCD0]">
                               {att.writtenAnswer}
                             </p>
                             <input
@@ -481,11 +504,11 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (route: AppRoute) =
                               value={subFeedback[att.id] ?? att.feedback ?? ''}
                               onChange={(e) => setSubFeedback((prev) => ({ ...prev, [att.id]: e.target.value }))}
                               placeholder="Instructor feedback..."
-                              className="w-full px-3 py-2 bg-[#0B0B0C] border border-[#27272C] rounded-lg text-xs"
+                              className="w-full px-3 py-2 bg-[#FAF7F2] border border-[#E4DCD0] rounded-lg text-xs text-[#1A1917]"
                             />
                             <button
                               onClick={() => void handleReviewAttempt(att)}
-                              className="px-4 py-1.5 bg-[#D4A14A] text-[#0B0B0C] text-xs font-semibold rounded-lg cursor-pointer"
+                              className="px-4 py-1.5 bg-[#1A1917] text-[#FAF7F2] hover:bg-[#8E632D] text-xs font-semibold rounded-lg transition-colors cursor-pointer"
                             >
                               Save Review
                             </button>
@@ -499,56 +522,68 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (route: AppRoute) =
               {tab === 'certificates' && (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                   {isAdmin && (
-                    <form onSubmit={handleIssueCertificate} className="lg:col-span-5 bg-[#17171A] border border-[#27272C] rounded-xl p-6 space-y-4">
-                      <h2 className="font-display text-lg font-semibold">Issue New Certificate</h2>
+                    <form
+                      onSubmit={handleIssueCertificate}
+                      className="lg:col-span-5 bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-6 space-y-4"
+                    >
+                      <h2 className="font-display text-lg font-semibold text-[#1A1917]">Issue New Certificate</h2>
                       <div>
-                        <label className="block text-xs text-[#A1A1AA] mb-1">Student</label>
+                        <label className="block text-xs text-[#57524A] mb-1">Student</label>
                         <select
                           value={certStudentUid}
                           onChange={(e) => setCertStudentUid(e.target.value)}
-                          className="w-full px-3 py-2 bg-[#0B0B0C] border border-[#27272C] rounded-lg text-xs"
+                          className="w-full px-3 py-2 bg-[#FAF7F2] border border-[#E4DCD0] rounded-lg text-xs text-[#1A1917]"
                         >
                           <option value="">Select student...</option>
                           {students.map((s) => (
-                            <option key={s.uid} value={s.uid}>{s.displayName} ({s.email})</option>
+                            <option key={s.uid} value={s.uid}>
+                              {s.displayName} ({s.email})
+                            </option>
                           ))}
                         </select>
                       </div>
                       <div>
-                        <label className="block text-xs text-[#A1A1AA] mb-1">Course</label>
+                        <label className="block text-xs text-[#57524A] mb-1">Course</label>
                         <select
                           value={certCourseId}
                           onChange={(e) => setCertCourseId(e.target.value)}
-                          className="w-full px-3 py-2 bg-[#0B0B0C] border border-[#27272C] rounded-lg text-xs"
+                          className="w-full px-3 py-2 bg-[#FAF7F2] border border-[#E4DCD0] rounded-lg text-xs text-[#1A1917]"
                         >
                           {INITIAL_COURSES.map((c) => (
-                            <option key={c.id} value={c.id}>{c.title}</option>
+                            <option key={c.id} value={c.id}>
+                              {c.title}
+                            </option>
                           ))}
                         </select>
                       </div>
                       <button
                         type="submit"
                         disabled={!certStudentUid}
-                        className="w-full py-2.5 bg-[#D4A14A] text-[#0B0B0C] text-xs font-semibold rounded-lg disabled:opacity-50 cursor-pointer"
+                        className="w-full py-2.5 bg-[#1A1917] text-[#FAF7F2] hover:bg-[#8E632D] text-xs font-semibold rounded-lg disabled:opacity-50 transition-colors cursor-pointer"
                       >
                         Issue Certificate
                       </button>
                     </form>
                   )}
 
-                  <div className={`${isAdmin ? 'lg:col-span-7' : 'lg:col-span-12'} bg-[#17171A] border border-[#27272C] rounded-xl p-6`}>
-                    <h2 className="font-display text-lg font-semibold mb-4">Issued Certificates</h2>
+                  <div
+                    className={`${isAdmin ? 'lg:col-span-7' : 'lg:col-span-12'} bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-6`}
+                  >
+                    <h2 className="font-display text-lg font-semibold text-[#1A1917] mb-4">Issued Certificates</h2>
                     {certificates.length === 0 ? (
-                      <p className="text-sm text-[#A1A1AA]">No certificates issued yet.</p>
+                      <p className="text-sm text-[#57524A]">No certificates issued yet.</p>
                     ) : (
                       <div className="space-y-3">
                         {certificates.map((c) => (
-                          <div key={c.id} className="bg-[#121214] border border-[#27272C] rounded-lg p-4 flex items-center justify-between">
+                          <div
+                            key={c.id}
+                            className="bg-[#FAF7F2] border border-[#E4DCD0] rounded-lg p-4 flex items-center justify-between"
+                          >
                             <div>
-                              <p className="text-sm font-semibold">{c.studentName}</p>
-                              <p className="text-xs text-[#A1A1AA]">{c.courseTitle}</p>
+                              <p className="text-sm font-semibold text-[#1A1917]">{c.studentName}</p>
+                              <p className="text-xs text-[#57524A]">{c.courseTitle}</p>
                             </div>
-                            <span className="font-mono text-xs text-[#D4A14A]">{c.certificateCode}</span>
+                            <span className="font-mono text-xs text-[#8E632D]">{c.certificateCode}</span>
                           </div>
                         ))}
                       </div>
@@ -558,57 +593,62 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (route: AppRoute) =
               )}
 
               {tab === 'pricing' && isAdmin && (
-                <form onSubmit={handleSavePrivatePricing} className="bg-[#17171A] border border-[#27272C] rounded-xl p-6 max-w-xl space-y-4">
-                  <h2 className="font-display text-lg font-semibold">Private Tuition Configuration</h2>
-                  <p className="text-xs text-[#A1A1AA] leading-relaxed">
-                    Stored in an administrator-only Firestore subcollection for future internal planning. Never rendered on the public website or visible to students.
+                <form
+                  onSubmit={handleSavePrivatePricing}
+                  className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-6 max-w-xl space-y-4"
+                >
+                  <h2 className="font-display text-lg font-semibold text-[#1A1917]">Private Tuition Configuration</h2>
+                  <p className="text-xs text-[#57524A] leading-relaxed">
+                    Optional internal tuition overrides and billing notes stored privately for administrators. Separate from the published flagship programme rate.
                   </p>
                   <div>
-                    <label className="block text-xs text-[#A1A1AA] mb-1">Course</label>
+                    <label className="block text-xs text-[#57524A] mb-1">Course</label>
                     <select
                       value={privateCourseId}
                       onChange={(e) => setPrivateCourseId(e.target.value)}
-                      className="w-full px-3 py-2 bg-[#0B0B0C] border border-[#27272C] rounded-lg text-xs"
+                      className="w-full px-3 py-2 bg-[#FAF7F2] border border-[#E4DCD0] rounded-lg text-xs text-[#1A1917]"
                     >
                       {INITIAL_COURSES.map((c) => (
-                        <option key={c.id} value={c.id}>{c.title}</option>
+                        <option key={c.id} value={c.id}>
+                          {c.title}
+                        </option>
                       ))}
                     </select>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs text-[#A1A1AA] mb-1">Internal Amount</label>
+                      <label className="block text-xs text-[#57524A] mb-1">Internal Amount</label>
                       <input
                         type="number"
                         min="0"
                         value={privateAmount}
                         onChange={(e) => setPrivateAmount(e.target.value)}
-                        className="w-full px-3 py-2 bg-[#0B0B0C] border border-[#27272C] rounded-lg text-xs"
+                        className="w-full px-3 py-2 bg-[#FAF7F2] border border-[#E4DCD0] rounded-lg text-xs text-[#1A1917]"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs text-[#A1A1AA] mb-1">Currency</label>
+                      <label className="block text-xs text-[#57524A] mb-1">Currency</label>
                       <input
                         type="text"
                         maxLength={10}
                         value={privateCurrency}
                         onChange={(e) => setPrivateCurrency(e.target.value)}
-                        className="w-full px-3 py-2 bg-[#0B0B0C] border border-[#27272C] rounded-lg text-xs"
+                        className="w-full px-3 py-2 bg-[#FAF7F2] border border-[#E4DCD0] rounded-lg text-xs text-[#1A1917]"
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs text-[#A1A1AA] mb-1">Internal Notes</label>
+                    <label className="block text-xs text-[#57524A] mb-1">Internal Notes</label>
                     <textarea
                       rows={3}
                       value={privateNotes}
                       onChange={(e) => setPrivateNotes(e.target.value)}
-                      className="w-full px-3 py-2 bg-[#0B0B0C] border border-[#27272C] rounded-lg text-xs resize-none"
+                      className="w-full px-3 py-2 bg-[#FAF7F2] border border-[#E4DCD0] rounded-lg text-xs text-[#1A1917] resize-none"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="px-5 py-2.5 bg-[#D4A14A] text-[#0B0B0C] text-xs font-semibold rounded-lg cursor-pointer"
+                    className="px-5 py-2.5 bg-[#1A1917] text-[#FAF7F2] hover:bg-[#8E632D] text-xs font-semibold rounded-lg transition-colors cursor-pointer"
                   >
                     Save Private Config
                   </button>
@@ -617,24 +657,26 @@ export function AdminDashboard({ onNavigate }: { onNavigate: (route: AppRoute) =
 
               {tab === 'messages' && isAdmin && (
                 <div className="space-y-4">
-                  <h2 className="font-display text-xl font-semibold">Contact Inquiries</h2>
+                  <h2 className="font-display text-xl font-semibold text-[#1A1917]">Contact & Support Inquiries</h2>
                   {messages.length === 0 ? (
-                    <p className="text-sm text-[#A1A1AA]">No contact messages received yet.</p>
+                    <p className="text-sm text-[#57524A]">No messages received yet.</p>
                   ) : (
                     messages.map((m) => (
-                      <div key={m.id} className="bg-[#17171A] border border-[#27272C] rounded-xl p-5 space-y-2">
+                      <div key={m.id} className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-5 space-y-2">
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <p className="text-sm font-semibold">{m.subject}</p>
-                            <p className="text-xs text-[#A1A1AA]">{m.name} · {m.email}</p>
+                            <p className="text-sm font-semibold text-[#1A1917]">{m.subject}</p>
+                            <p className="text-xs text-[#57524A]">
+                              {m.name} · {m.email}
+                            </p>
                           </div>
-                          <span className="text-xs capitalize text-[#D4A14A]">{m.status}</span>
+                          <span className="text-xs capitalize font-medium text-[#8E632D]">{m.status}</span>
                         </div>
-                        <p className="text-sm text-[#D4D4D8]">{m.message}</p>
+                        <p className="text-sm text-[#3F3A34]">{m.message}</p>
                         {m.status === 'new' && (
                           <button
                             onClick={() => void handleResolveMessage(m.id)}
-                            className="px-3.5 py-1.5 border border-[#35353C] rounded-lg text-xs hover:border-[#D4A14A]/60 cursor-pointer"
+                            className="px-3.5 py-1.5 border border-[#E4DCD0] rounded-lg text-xs text-[#1A1917] hover:border-[#8E632D] cursor-pointer"
                           >
                             Mark Resolved
                           </button>

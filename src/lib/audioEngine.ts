@@ -4,6 +4,11 @@ function midiToFreq(midi: number): number {
   return 440 * Math.pow(2, (midi - 69) / 12);
 }
 
+/**
+ * LukuluAudioEngine
+ * Real-time browser synthesis and sample playback engine isolated from UI state.
+ * Inspired by clean engine/UI separation principles: no React state mutates inside audio scheduling.
+ */
 export class LukuluAudioEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
@@ -13,12 +18,14 @@ export class LukuluAudioEngine {
   private delayNode: DelayNode | null = null;
   private delayFeedback: GainNode | null = null;
   private reverbNode: ConvolverNode | null = null;
+  private customSamples: Map<string, AudioBuffer> = new Map();
   public lastError: string | null = null;
-  public activeVoices = 0;
 
   public ensureContext(): AudioContext {
     if (!this.ctx) {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       this.ctx = new AudioCtx();
 
       this.compressor = this.ctx.createDynamicsCompressor();
@@ -34,30 +41,29 @@ export class LukuluAudioEngine {
       this.compressor.connect(this.masterGain);
       this.masterGain.connect(this.ctx.destination);
 
-      // Stereo delay send
+      // Tempo-synced delay send
       this.delayNode = this.ctx.createDelay(1.0);
       this.delayNode.delayTime.value = 0.375;
       this.delayFeedback = this.ctx.createGain();
-      this.delayFeedback.gain.value = 0.32;
+      this.delayFeedback.gain.value = 0.3;
       const delayFilter = this.ctx.createBiquadFilter();
       delayFilter.type = 'lowpass';
-      delayFilter.frequency.value = 3200;
+      delayFilter.frequency.value = 3400;
 
       this.delayNode.connect(delayFilter);
       delayFilter.connect(this.delayFeedback);
       this.delayFeedback.connect(this.delayNode);
       delayFilter.connect(this.compressor);
 
-      // Algorithmic studio room reverb
+      // Algorithmic studio room reverb send
       this.reverbNode = this.ctx.createConvolver();
-      this.reverbBuffer = this.createImpulseResponse(this.ctx, 1.8, 2.6);
+      this.reverbBuffer = this.createImpulseResponse(this.ctx, 1.7, 2.7);
       this.reverbNode.buffer = this.reverbBuffer;
       const reverbGain = this.ctx.createGain();
-      reverbGain.gain.value = 0.55;
+      reverbGain.gain.value = 0.5;
       this.reverbNode.connect(reverbGain);
       reverbGain.connect(this.compressor);
 
-      // Reusable white noise buffer
       this.noiseBuffer = this.createNoiseBuffer(this.ctx, 1.0);
     }
 
@@ -68,8 +74,7 @@ export class LukuluAudioEngine {
   }
 
   public getState(): string {
-    if (!this.ctx) return 'idle';
-    return this.ctx.state;
+    return this.ctx ? this.ctx.state : 'idle';
   }
 
   public getSampleRate(): number {
@@ -87,6 +92,22 @@ export class LukuluAudioEngine {
       const dottedEighth = (60 / bpm) * 0.75;
       this.delayNode.delayTime.setTargetAtTime(Math.min(0.95, dottedEighth), this.ctx.currentTime, 0.05);
     }
+  }
+
+  public async loadCustomSample(trackId: string, file: File): Promise<{ name: string; duration: number }> {
+    const ctx = this.ensureContext();
+    const arrayBuffer = await file.arrayBuffer();
+    const audioBuffer = await ctx.decodeAudioData(arrayBuffer);
+    this.customSamples.set(trackId, audioBuffer);
+    return { name: file.name, duration: audioBuffer.duration };
+  }
+
+  public hasCustomSample(trackId: string): boolean {
+    return this.customSamples.has(trackId);
+  }
+
+  public getLoadedSampleCount(): number {
+    return this.customSamples.size;
   }
 
   private createNoiseBuffer(ctx: BaseAudioContext, seconds: number): AudioBuffer {
@@ -112,6 +133,25 @@ export class LukuluAudioEngine {
     return impulse;
   }
 
+  public triggerMetronome(accent: boolean, time?: number) {
+    try {
+      const ctx = this.ensureContext();
+      const t = time ?? ctx.currentTime + 0.005;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(accent ? 1320 : 880, t);
+      g.gain.setValueAtTime(accent ? 0.24 : 0.14, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+      osc.connect(g);
+      g.connect(this.masterGain!);
+      osc.start(t);
+      osc.stop(t + 0.055);
+    } catch (err) {
+      this.lastError = err instanceof Error ? err.message : String(err);
+    }
+  }
+
   public triggerTrackHit(
     track: DawTrack,
     midiPitch?: number,
@@ -130,7 +170,8 @@ export class LukuluAudioEngine {
         this.compressor!,
         this.reverbNode!,
         this.delayNode!,
-        this.noiseBuffer!
+        this.noiseBuffer!,
+        this.customSamples.get(track.id)
       );
       this.lastError = null;
     } catch (err) {
@@ -156,7 +197,8 @@ export class LukuluAudioEngine {
       this.compressor!,
       this.reverbNode!,
       this.delayNode!,
-      this.noiseBuffer!
+      this.noiseBuffer!,
+      this.customSamples.get(track.id)
     );
   }
 
@@ -170,29 +212,62 @@ export class LukuluAudioEngine {
     dest: AudioNode,
     reverbDest: AudioNode | null,
     delayDest: AudioNode | null,
-    noiseBuffer: AudioBuffer
+    noiseBuffer: AudioBuffer,
+    customBuffer?: AudioBuffer
   ) {
+    // 3-band channel EQ chain
+    const eqLow = ctx.createBiquadFilter();
+    eqLow.type = 'lowshelf';
+    eqLow.frequency.value = 220;
+    eqLow.gain.value = track.eqLow ?? 0;
+
+    const eqMid = ctx.createBiquadFilter();
+    eqMid.type = 'peaking';
+    eqMid.frequency.value = 1200;
+    eqMid.Q.value = 1.0;
+    eqMid.gain.value = track.eqMid ?? 0;
+
+    const eqHigh = ctx.createBiquadFilter();
+    eqHigh.type = 'highshelf';
+    eqHigh.frequency.value = 4200;
+    eqHigh.gain.value = track.eqHigh ?? 0;
+
     const outGain = ctx.createGain();
     outGain.gain.value = Math.max(0.001, track.volume * velocity);
 
     const panner = ctx.createStereoPanner();
     panner.pan.value = Math.max(-1, Math.min(1, track.pan));
 
+    eqLow.connect(eqMid);
+    eqMid.connect(eqHigh);
+    eqHigh.connect(outGain);
     outGain.connect(panner);
     panner.connect(dest);
 
     if (reverbDest && track.reverb > 0.01) {
       const send = ctx.createGain();
-      send.gain.value = track.reverb * 0.65;
+      send.gain.value = track.reverb * 0.6;
       panner.connect(send);
       send.connect(reverbDest);
     }
 
     if (delayDest && track.delay > 0.01) {
       const send = ctx.createGain();
-      send.gain.value = track.delay * 0.45;
+      send.gain.value = track.delay * 0.42;
       panner.connect(send);
       send.connect(delayDest);
+    }
+
+    // Play user-loaded custom sample if assigned to this channel
+    if (customBuffer) {
+      const src = ctx.createBufferSource();
+      src.buffer = customBuffer;
+      if (midiPitch !== undefined) {
+        src.playbackRate.value = Math.pow(2, (midiPitch - 60) / 12);
+      }
+      src.connect(eqLow);
+      src.start(time);
+      return;
     }
 
     const type: DawTrackType = track.type;
@@ -200,19 +275,62 @@ export class LukuluAudioEngine {
 
     if (type === 'kick') {
       const osc = ctx.createOscillator();
+      const click = ctx.createOscillator();
       const gain = ctx.createGain();
+      const clickGain = ctx.createGain();
+
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(148, time);
-      osc.frequency.exponentialRampToValueAtTime(46, time + 0.11);
+      osc.frequency.setValueAtTime(150, time);
+      osc.frequency.exponentialRampToValueAtTime(48, time + 0.1);
       osc.frequency.exponentialRampToValueAtTime(34, time + 0.34);
 
       gain.gain.setValueAtTime(1.0, time);
       gain.gain.exponentialRampToValueAtTime(0.001, time + 0.38);
 
+      click.type = 'triangle';
+      click.frequency.setValueAtTime(920, time);
+      click.frequency.exponentialRampToValueAtTime(180, time + 0.018);
+      clickGain.gain.setValueAtTime(0.3, time);
+      clickGain.gain.exponentialRampToValueAtTime(0.001, time + 0.022);
+
       osc.connect(gain);
-      gain.connect(outGain);
+      click.connect(clickGain);
+      gain.connect(eqLow);
+      clickGain.connect(eqLow);
       osc.start(time);
+      click.start(time);
       osc.stop(time + 0.4);
+      click.stop(time + 0.03);
+      return;
+    }
+
+    if (type === 'snare') {
+      const body = ctx.createOscillator();
+      const bodyGain = ctx.createGain();
+      body.type = 'triangle';
+      body.frequency.setValueAtTime(210, time);
+      body.frequency.exponentialRampToValueAtTime(125, time + 0.09);
+      bodyGain.gain.setValueAtTime(0.65, time);
+      bodyGain.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
+      body.connect(bodyGain);
+      bodyGain.connect(eqLow);
+      body.start(time);
+      body.stop(time + 0.14);
+
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuffer;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 1850;
+      bp.Q.value = 0.7;
+      const nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(0.7, time);
+      nGain.gain.exponentialRampToValueAtTime(0.001, time + 0.16);
+      src.connect(bp);
+      bp.connect(nGain);
+      nGain.connect(eqLow);
+      src.start(time);
+      src.stop(time + 0.18);
       return;
     }
 
@@ -221,14 +339,14 @@ export class LukuluAudioEngine {
       filter.type = 'bandpass';
       filter.frequency.value = 1400;
       filter.Q.value = 0.9;
-      filter.connect(outGain);
+      filter.connect(eqLow);
 
-      [0, 0.012, 0.025].forEach((offset, idx) => {
+      [0, 0.011, 0.024].forEach((offset, idx) => {
         const src = ctx.createBufferSource();
         src.buffer = noiseBuffer;
         const g = ctx.createGain();
         const peak = idx === 2 ? 0.72 : 0.45;
-        const tail = idx === 2 ? 0.18 : 0.045;
+        const tail = idx === 2 ? 0.18 : 0.04;
         g.gain.setValueAtTime(peak, time + offset);
         g.gain.exponentialRampToValueAtTime(0.001, time + offset + tail);
         src.connect(g);
@@ -253,22 +371,22 @@ export class LukuluAudioEngine {
 
       src.connect(hp);
       hp.connect(g);
-      g.connect(outGain);
+      g.connect(eqLow);
       src.start(time);
       src.stop(time + decay + 0.03);
       return;
     }
 
-    if (type === 'perc') {
+    if (type === 'perc' || type === 'sample') {
       const osc = ctx.createOscillator();
       const filter = ctx.createBiquadFilter();
       const g = ctx.createGain();
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(310, time);
+      osc.frequency.setValueAtTime(type === 'sample' ? 420 : 310, time);
       osc.frequency.exponentialRampToValueAtTime(165, time + 0.09);
 
       filter.type = 'bandpass';
-      filter.frequency.value = Math.min(2400, cutoffHz);
+      filter.frequency.value = Math.min(2600, cutoffHz);
       filter.Q.value = 1.4;
 
       g.gain.setValueAtTime(0.75, time);
@@ -276,7 +394,7 @@ export class LukuluAudioEngine {
 
       osc.connect(filter);
       filter.connect(g);
-      g.connect(outGain);
+      g.connect(eqLow);
       osc.start(time);
       osc.stop(time + 0.16);
       return;
@@ -307,7 +425,7 @@ export class LukuluAudioEngine {
       osc1.connect(filter);
       osc2.connect(filter);
       filter.connect(g);
-      g.connect(outGain);
+      g.connect(eqLow);
       osc1.start(time);
       osc2.start(time);
       osc1.stop(time + dur + 0.03);
@@ -338,7 +456,7 @@ export class LukuluAudioEngine {
       osc1.connect(filter);
       osc2.connect(filter);
       filter.connect(g);
-      g.connect(outGain);
+      g.connect(eqLow);
       osc1.start(time);
       osc2.start(time);
       osc1.stop(time + dur + 0.05);
@@ -365,14 +483,20 @@ export class LukuluAudioEngine {
 
     osc.connect(filter);
     filter.connect(g);
-    g.connect(outGain);
+    g.connect(eqLow);
     osc.start(time);
     osc.stop(time + dur + 0.04);
   }
 
-  public async renderLoopToWav(payload: DawPatternPayload, bpm: number, swing: number, bars = 2): Promise<Blob> {
+  public async renderToWav(
+    payload: DawPatternPayload,
+    bpm: number,
+    swing: number,
+    scope: 'pattern' | 'song' = 'pattern'
+  ): Promise<Blob> {
     const stepDur = 60 / bpm / 4;
-    const totalSteps = bars * 16;
+    const patternLen = payload.patternLength ?? 16;
+    const totalSteps = scope === 'song' ? 8 * 16 : patternLen;
     const tailSec = 1.5;
     const totalDuration = totalSteps * stepDur + tailSec;
     const sampleRate = 44100;
@@ -390,22 +514,53 @@ export class LukuluAudioEngine {
     const hasSolo = payload.tracks.some((t) => t.solo);
 
     for (let s = 0; s < totalSteps; s++) {
-      const localStep = s % 16;
+      const localStep = s % patternLen;
+      const barIdx = Math.floor(s / 16);
       const swingOffset = localStep % 2 === 1 ? (swing / 100) * stepDur * 0.5 : 0;
       const t = s * stepDur + swingOffset;
 
       payload.tracks.forEach((track) => {
         if (track.muted || (hasSolo && !track.solo)) return;
+        if (scope === 'song') {
+          const activeInBar = payload.playlist.some(
+            (b) => b.trackId === track.id && barIdx >= b.barStart && barIdx < b.barStart + b.barLength
+          );
+          if (!activeInBar) return;
+        }
         const isMelodic = track.type === 'bass' || track.type === 'chord' || track.type === 'lead';
         if (isMelodic) {
           const matchingNotes: PianoRollNote[] = payload.notes.filter(
             (n) => n.trackId === track.id && n.step === localStep
           );
           matchingNotes.forEach((note) => {
-            this.scheduleVoice(offline, t, track, note.pitch, note.velocity, note.length * stepDur, comp, null, null, noise);
+            this.scheduleVoice(
+              offline,
+              t,
+              track,
+              note.pitch,
+              note.velocity,
+              note.length * stepDur,
+              comp,
+              null,
+              null,
+              noise,
+              this.customSamples.get(track.id)
+            );
           });
         } else if (track.steps[localStep]) {
-          this.scheduleVoice(offline, t, track, undefined, 0.85, stepDur * 1.5, comp, null, null, noise);
+          this.scheduleVoice(
+            offline,
+            t,
+            track,
+            undefined,
+            0.85,
+            stepDur * 1.5,
+            comp,
+            null,
+            null,
+            noise,
+            this.customSamples.get(track.id)
+          );
         }
       });
     }

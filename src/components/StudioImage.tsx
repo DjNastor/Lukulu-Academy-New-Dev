@@ -13,12 +13,12 @@ export function StudioImage({ src, alt, className = '' }: StudioImageProps) {
   if (failed || !src) {
     return (
       <div
-        className={`bg-gradient-to-br from-[#17171A] via-[#1C1A16] to-[#0E0E10] flex flex-col items-center justify-center p-6 text-center border border-[#27272C] ${className}`}
+        className={`bg-gradient-to-br from-[#F3EDE2] via-[#FAF7F2] to-[#EBE3D5] flex flex-col items-center justify-center p-6 text-center border border-[#E4DCD0] ${className}`}
         role="img"
         aria-label={alt}
       >
-        <Sliders className="w-8 h-8 text-[#D4A14A]/70 mb-2" strokeWidth={1.5} />
-        <p className="text-xs text-[#A1A1AA] max-w-[200px]">{alt}</p>
+        <Sliders className="w-8 h-8 text-[#8E632D]/70 mb-2" strokeWidth={1.5} />
+        <p className="text-xs text-[#57524A] max-w-[220px]">{alt}</p>
       </div>
     );
   }

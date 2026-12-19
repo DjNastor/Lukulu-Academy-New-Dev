@@ -9,6 +9,7 @@ import {
   Download,
   FolderOpen,
   Grid3x3,
+  Keyboard,
   Layers,
   Music,
   PanelRightClose,
@@ -63,6 +64,7 @@ interface LukuluDawStudioProps {
   activeAssignment?: PracticalAssignment | null;
   initialProject?: DawProjectRecord | null;
   onExit?: () => void;
+  onOpenTheoryLesson?: () => void;
   onSubmitted?: () => void;
 }
 
@@ -90,6 +92,7 @@ export function LukuluDawStudio({
   activeAssignment,
   initialProject,
   onExit,
+  onOpenTheoryLesson,
   onSubmitted,
 }: LukuluDawStudioProps) {
   const { user, profile, isInstructor } = useAuth();
@@ -139,6 +142,7 @@ export function LukuluDawStudio({
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [showLoadModal, setShowLoadModal] = useState(false);
+  const [showShortcutsModal, setShowShortcutsModal] = useState(false);
   const [guestProjects, setGuestProjects] = useState<SavedGuestProject[]>([]);
   const [studentProjects, setStudentProjects] = useState<DawProjectRecord[]>([]);
   const [devLogs, setDevLogs] = useState<string[]>(['Lukulu Audio Engine ready.']);
@@ -696,6 +700,64 @@ export function LukuluDawStudio({
 
   const melodicTracks = tracks.filter((t) => t.type === 'bass' || t.type === 'chord' || t.type === 'lead');
 
+  const shortcutHandlersRef = useRef({
+    togglePlay: () => {
+      if (isPlaying) handleStop();
+      else handlePlay();
+    },
+    save: () => void handleSaveProject(),
+    exportWav: () => void handleExportWav(),
+  });
+  shortcutHandlersRef.current = {
+    togglePlay: () => {
+      if (isPlaying) handleStop();
+      else handlePlay();
+    },
+    save: () => void handleSaveProject(),
+    exportWav: () => void handleExportWav(),
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const mod = e.metaKey || e.ctrlKey;
+
+      if (e.code === 'Space' && !mod) {
+        e.preventDefault();
+        shortcutHandlersRef.current.togglePlay();
+      } else if (e.key === 'F5') {
+        e.preventDefault();
+        setActiveTab('playlist');
+      } else if (e.key === 'F6') {
+        e.preventDefault();
+        setActiveTab('channel-rack');
+      } else if (e.key === 'F7') {
+        e.preventDefault();
+        setActiveTab('piano-roll');
+      } else if (e.key === 'F8') {
+        e.preventDefault();
+        setActiveTab('browser');
+      } else if (e.key === 'F9') {
+        e.preventDefault();
+        setActiveTab('mixer');
+      } else if ((e.key === 'l' || e.key === 'L') && !mod && !e.shiftKey) {
+        setPlayScope((s) => (s === 'pattern' ? 'song' : 'pattern'));
+      } else if (mod && (e.key === 'm' || e.key === 'M')) {
+        e.preventDefault();
+        setMetronomeOn((v) => !v);
+      } else if (mod && (e.key === 's' || e.key === 'S')) {
+        e.preventDefault();
+        shortcutHandlersRef.current.save();
+      } else if (mod && (e.key === 'r' || e.key === 'R')) {
+        e.preventDefault();
+        shortcutHandlersRef.current.exportWav();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   return (
     <div className="daw-scope bg-[#101012] text-[#F4F4F5] min-h-screen flex flex-col">
       {/* Main DAW Toolbar */}
@@ -863,11 +925,11 @@ export function LukuluDawStudio({
       <div className="bg-[#131316] border-b border-[#2C2C33] px-4 py-2 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1">
           {[
-            { id: 'channel-rack', label: 'Channel Rack', icon: Grid3x3 },
-            { id: 'piano-roll', label: 'Piano Roll', icon: Music },
-            { id: 'playlist', label: 'Playlist', icon: Layers },
-            { id: 'mixer', label: 'Mixer & EQ', icon: Sliders },
-            { id: 'browser', label: 'Sample Browser', icon: BookOpen },
+            { id: 'channel-rack', label: 'Channel Rack', keyHint: 'F6', icon: Grid3x3 },
+            { id: 'piano-roll', label: 'Piano Roll', keyHint: 'F7', icon: Music },
+            { id: 'playlist', label: 'Playlist', keyHint: 'F5', icon: Layers },
+            { id: 'mixer', label: 'Mixer & EQ', keyHint: 'F9', icon: Sliders },
+            { id: 'browser', label: 'Sample Browser', keyHint: 'F8', icon: BookOpen },
           ].map((tab) => {
             const Icon = tab.icon;
             return (
@@ -877,9 +939,11 @@ export function LukuluDawStudio({
                 className={`px-3 py-1.5 text-xs font-medium rounded-md inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                   activeTab === tab.id ? 'bg-[#1F1F24] text-[#C9964B]' : 'text-[#A1A1AA] hover:text-white'
                 }`}
+                title={`${tab.label} (${tab.keyHint})`}
               >
                 <Icon className="w-3.5 h-3.5" />
-                {tab.label}
+                <span>{tab.label}</span>
+                <span className="hidden xl:inline font-mono text-[10px] text-[#7A7A85]">{tab.keyHint}</span>
               </button>
             );
           })}
@@ -887,6 +951,14 @@ export function LukuluDawStudio({
 
         <div className="flex items-center gap-3 text-xs">
           {statusMessage && <span className="text-[#C9964B]">{statusMessage}</span>}
+          <button
+            onClick={() => setShowShortcutsModal(true)}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-[#2C2C33] rounded-md text-[#A1A1AA] hover:text-[#C9964B] hover:border-[#C9964B]/50 cursor-pointer"
+            title="FL Studio Shortcuts & 10-Step Workflow"
+          >
+            <Keyboard className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Shortcuts &amp; Workflow</span>
+          </button>
           <span className="text-[#7A7A85]">
             {env === 'demo' && 'Guest Demo · Local'}
             {env === 'student' && 'Student Account · Cloud'}
@@ -1098,6 +1170,41 @@ export function LukuluDawStudio({
                     <option value="fmin">F Minor</option>
                     <option value="gmin">G Minor</option>
                   </select>
+                  <div className="hidden md:flex items-center gap-1">
+                    <span className="text-[#7A7A85] mr-0.5">Stamp:</span>
+                    {[
+                      { label: 'Maj', intervals: [0, 4, 7] },
+                      { label: 'Min', intervals: [0, 3, 7] },
+                      { label: 'm7', intervals: [0, 3, 7, 10] },
+                    ].map((chord) => (
+                      <button
+                        key={chord.label}
+                        onClick={() => {
+                          const root = selectedNote ? selectedNote.pitch : 57; // A3 default
+                          const stepPos = selectedNote ? selectedNote.step : 0;
+                          const stamped: PianoRollNote[] = chord.intervals.map((semis) => ({
+                            id: makeSafeId('note'),
+                            trackId: selectedTrackId,
+                            pitch: Math.min(76, root + semis),
+                            step: stepPos,
+                            length: 4,
+                            velocity: 0.78,
+                          }));
+                          setNotes((prev) => [
+                            ...prev.filter(
+                              (n) => !(n.trackId === selectedTrackId && n.step === stepPos && chord.intervals.some((s) => Math.min(76, root + s) === n.pitch))
+                            ),
+                            ...stamped,
+                          ]);
+                          flashStatus(`Stamped ${midiLabel(root)} ${chord.label} chord on Step ${stepPos + 1}.`);
+                        }}
+                        className="px-2 py-1 text-[#E4E4E7] bg-[#1F1F24] hover:text-[#C9964B] border border-[#2C2C33] rounded cursor-pointer"
+                        title={`Stamp ${chord.label} chord at selected note or A3 Step 1`}
+                      >
+                        +{chord.label}
+                      </button>
+                    ))}
+                  </div>
                   <button
                     onClick={() => {
                       setNotes((prev) => prev.filter((n) => n.trackId !== selectedTrackId));
@@ -1564,9 +1671,40 @@ export function LukuluDawStudio({
               </p>
             )}
 
+            {displayedAssignment.steps.length > 0 && (
+              <div className="space-y-1.5">
+                <p className="text-xs font-semibold text-white">Step-by-Step Task</p>
+                <ol className="space-y-1.5 text-xs text-[#D4D4D8] list-decimal list-inside leading-relaxed">
+                  {displayedAssignment.steps.map((step, i) => (
+                    <li key={i}>{step}</li>
+                  ))}
+                </ol>
+              </div>
+            )}
+
+            {displayedAssignment.checklist.length > 0 && (
+              <div className="bg-[#121215] border border-[#2C2C33] rounded-lg p-3 space-y-1.5">
+                <p className="text-xs font-semibold text-white">Required Outcome</p>
+                <ul className="space-y-1 text-xs text-[#A1A1AA] leading-relaxed">
+                  {displayedAssignment.checklist.map((item, i) => (
+                    <li key={i}>— {item}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             <div>
               <p className="text-xs font-semibold text-white mb-1">Theory Reference</p>
-              <p className="text-xs text-[#A1A1AA]">{displayedAssignment.theoryReference}</p>
+              <p className="text-xs text-[#A1A1AA] mb-2">{displayedAssignment.theoryReference}</p>
+              {onOpenTheoryLesson && (
+                <button
+                  onClick={onOpenTheoryLesson}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#C9964B] hover:underline cursor-pointer"
+                >
+                  <BookOpen className="w-3.5 h-3.5" />
+                  Open Linked Theory Lesson
+                </button>
+              )}
             </div>
 
             {env === 'student' && user && (
@@ -1644,6 +1782,87 @@ export function LukuluDawStudio({
                 ))}
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Shortcuts & 10-Step Workflow Modal */}
+      {showShortcutsModal && (
+        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+          <div className="bg-[#17171A] border border-[#2C2C33] rounded-xl max-w-2xl w-full p-6 space-y-5 max-h-[85vh] overflow-y-auto">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <h3 className="font-display text-lg font-semibold text-white">
+                  FL Studio Shortcuts &amp; 10-Step Workflow
+                </h3>
+                <p className="text-xs text-[#A1A1AA]">
+                  Active inside this browser simulator and aligned with official Windows &amp; Mac FL Studio keys.
+                </p>
+              </div>
+              <button
+                onClick={() => setShowShortcutsModal(false)}
+                className="text-xs text-[#A1A1AA] hover:text-white cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              {[
+                { key: 'Space', desc: 'Start / Stop Playback' },
+                { key: 'F5', desc: 'Open Playlist (Arrangement)' },
+                { key: 'F6', desc: 'Open Channel Rack / Step Sequencer' },
+                { key: 'F7', desc: 'Open Piano Roll' },
+                { key: 'F8', desc: 'Open Sample Browser' },
+                { key: 'F9', desc: 'Open Mixer & EQ' },
+                { key: 'L', desc: 'Toggle Pattern / Song Mode' },
+                { key: 'Ctrl/Cmd + M', desc: 'Toggle Metronome Click' },
+                { key: 'Ctrl/Cmd + S', desc: 'Save Project' },
+                { key: 'Ctrl/Cmd + R', desc: 'Export Stereo WAV' },
+              ].map((s) => (
+                <div
+                  key={s.key}
+                  className="flex items-center justify-between gap-2 bg-[#101012] border border-[#2C2C33] rounded-lg px-3 py-2"
+                >
+                  <span className="text-[#D4D4D8]">{s.desc}</span>
+                  <kbd className="font-mono text-[11px] text-[#C9964B] bg-[#1F1F24] border border-[#35353C] px-1.5 py-0.5 rounded shrink-0">
+                    {s.key}
+                  </kbd>
+                </div>
+              ))}
+            </div>
+
+            <div className="bg-[#121215] border border-[#2C2C33] rounded-lg p-4 space-y-2">
+              <p className="text-xs font-semibold text-[#C9964B]">
+                The 10-Step Beginner Workflow (Lukulu Curriculum)
+              </p>
+              <p className="text-xs text-[#D4D4D8] leading-relaxed">
+                1. New Project → 2. Set Tempo → 3. Choose Sounds (Browser) → 4. Create Drums (Channel Rack) →
+                5. Create Melody / Chords (Piano Roll) → 6. Arrange in Playlist → 7. Route to Mixer →
+                8. Add Effects &amp; Mix → 9. Save Project → 10. Export Final Song (WAV)
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-3 pt-1">
+              <a
+                href="/assets/aistudio/FL_Studio_Beginner_Workflow_8cbde61c.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#C9964B] text-[#101012] text-xs font-semibold rounded-lg hover:bg-[#DEAB62]"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Open 10-Step Workflow PDF
+              </a>
+              <a
+                href="/assets/aistudio/fl_studio_shortcuts_98ac8404.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-[#35353C] text-xs font-medium text-white rounded-lg hover:border-[#C9964B]/60"
+              >
+                <Download className="w-3.5 h-3.5 text-[#C9964B]" />
+                Open Full Shortcuts PDF
+              </a>
+            </div>
           </div>
         </div>
       )}

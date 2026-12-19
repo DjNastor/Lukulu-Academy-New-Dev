@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   ClipboardList,
   Clock,
+  Download,
   FileText,
   FolderOpen,
   HelpCircle,
@@ -21,6 +22,7 @@ import {
   Sliders,
   Trash2,
   TrendingUp,
+  Volume2,
   X,
 } from 'lucide-react';
 import {
@@ -39,6 +41,7 @@ import {
 import { LukuluDawStudio } from '../components/daw/LukuluDawStudio';
 import { useAuth } from '../context/AuthContext';
 import {
+  createDawPreset,
   FLAGSHIP_PROGRAMME,
   getAllAssignments,
   getAllLessons,
@@ -46,6 +49,7 @@ import {
   INITIAL_COURSES,
   LEARNING_RESOURCES,
 } from '../data/curriculum';
+import { audioEngine } from '../lib/audioEngine';
 import { db, handleFirestoreError, makeSafeId, OperationType } from '../lib/firebase';
 import type {
   ActivityLogRecord,
@@ -357,6 +361,57 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
     setSettingsMsg('Profile updated.');
   };
 
+  const downloadTextFile = (fileName: string, content: string) => {
+    const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const handleDownloadLessonSheet = (lesson: LessonDefinition & { courseTitle: string; moduleTitle: string }) => {
+    const md = [
+      `# ${lesson.title}`,
+      `${lesson.courseTitle} — ${lesson.moduleTitle} (${lesson.durationLabel})`,
+      '',
+      lesson.intro,
+      '',
+      '## Learning Objectives',
+      ...lesson.objectives.map((o) => `- ${o}`),
+      '',
+      '## Lesson Notes',
+      ...lesson.notes.map((n) => `${n}\n`),
+      '## Key Terms',
+      ...lesson.keyTerms.map((k) => `- **${k.term}:** ${k.definition}`),
+      '',
+      '## Revision Points',
+      ...lesson.revisionPoints.map((r) => `- ${r}`),
+    ].join('\n');
+    const safeName = `${lesson.id}-study-sheet.md`;
+    downloadTextFile(safeName, md);
+  };
+
+  const handlePlayLessonPreview = (lesson: LessonDefinition) => {
+    const ctx = audioEngine.ensureContext();
+    const preset = createDawPreset(lesson.linkedAssignmentId === 'assign-midi-melody' ? 'midi_melody' : 'afrohouse_drums');
+    const stepDur = 60 / preset.bpm / 4;
+    const start = ctx.currentTime + 0.04;
+    for (let s = 0; s < 16; s += 1) {
+      const t = start + s * stepDur;
+      preset.payload.tracks.forEach((track) => {
+        if (track.type === 'bass' || track.type === 'chord' || track.type === 'lead') {
+          preset.payload.notes
+            .filter((n) => n.trackId === track.id && n.step === s)
+            .forEach((n) => audioEngine.scheduleStepAt(t, track, n.pitch, n.velocity * 0.8, n.length * stepDur));
+        } else if (track.steps[s]) {
+          audioEngine.scheduleStepAt(t, track, undefined, 0.72, stepDur * 1.4);
+        }
+      });
+    }
+  };
+
   if (section === 'daw') {
     return (
       <LukuluDawStudio
@@ -367,6 +422,14 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
           setSelectedProject(null);
           setSection('projects');
           void loadStudentData();
+        }}
+        onOpenTheoryLesson={() => {
+          if (selectedAssignment) {
+            const linked = allLessons.find((l) => l.linkedAssignmentId === selectedAssignment.id);
+            if (linked) setSelectedLessonId(linked.id);
+          }
+          setSelectedProject(null);
+          setSection('theory');
         }}
         onSubmitted={() => {
           void loadStudentData();
@@ -536,7 +599,7 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
                 <p className="text-xs text-[#57524A] leading-relaxed">
                   {profile?.enrolmentStatus === 'pending'
                     ? 'An administrator will review your application shortly. Meanwhile you can explore the DAW Simulator Guest Demo.'
-                    : `Enrol in ${FLAGSHIP_PROGRAMME.title} (${FLAGSHIP_PROGRAMME.duration} · ${FLAGSHIP_PROGRAMME.price}) to unlock full theory lessons, graded assessments, and cloud project submissions.`}
+                    : `Choose FL Studio Production (R6,500), Music Business (R5,500), or the Combined Master Programme (${FLAGSHIP_PROGRAMME.duration} · ${FLAGSHIP_PROGRAMME.price}, save R2,000) to unlock full theory lessons, PDF guides, and cloud submissions.`}
                 </p>
               </div>
               <div className="flex items-center gap-3 shrink-0">
@@ -762,14 +825,23 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
                   </div>
                 ) : (
                   <>
-                    <div>
-                      <p className="text-xs text-[#787166] mb-1">
-                        {activeLesson.courseTitle} · {activeLesson.durationLabel}
-                      </p>
-                      <h2 className="font-display text-2xl lg:text-3xl font-semibold text-[#1A1917] mb-3">
-                        {activeLesson.title}
-                      </h2>
-                      <p className="text-sm text-[#57524A] leading-relaxed">{activeLesson.intro}</p>
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                      <div>
+                        <p className="text-xs text-[#787166] mb-1">
+                          {activeLesson.courseTitle} · {activeLesson.durationLabel}
+                        </p>
+                        <h2 className="font-display text-2xl lg:text-3xl font-semibold text-[#1A1917] mb-3">
+                          {activeLesson.title}
+                        </h2>
+                        <p className="text-sm text-[#57524A] leading-relaxed">{activeLesson.intro}</p>
+                      </div>
+                      <button
+                        onClick={() => handleDownloadLessonSheet(activeLesson)}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-[#E4DCD0] hover:border-[#8E632D] rounded-lg text-xs font-medium text-[#1A1917] whitespace-nowrap shrink-0 cursor-pointer self-start"
+                      >
+                        <Download className="w-3.5 h-3.5 text-[#8E632D]" />
+                        Download Study Sheet
+                      </button>
                     </div>
 
                     <div className="pt-4 border-t border-[#E4DCD0]">
@@ -803,11 +875,26 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
                     </div>
 
                     {activeLesson.listeningGuide && (
-                      <div className="bg-[#F3EDE2] border border-[#E4DCD0] rounded-lg p-4">
-                        <h3 className="text-xs font-semibold text-[#8E632D] mb-1">Listening Exercise</h3>
-                        <p className="text-xs text-[#3F3A34] leading-relaxed">{activeLesson.listeningGuide}</p>
+                      <div className="bg-[#F3EDE2] border border-[#E4DCD0] rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                          <h3 className="text-xs font-semibold text-[#8E632D] mb-1">Listening Exercise</h3>
+                          <p className="text-xs text-[#3F3A34] leading-relaxed">{activeLesson.listeningGuide}</p>
+                        </div>
+                        {activeLesson.courseId === 'fl-studio-production' && (
+                          <button
+                            onClick={() => handlePlayLessonPreview(activeLesson)}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#1A1917] text-[#FAF7F2] hover:bg-[#8E632D] rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                          >
+                            <Volume2 className="w-3.5 h-3.5" />
+                            Play 1-Bar Preview
+                          </button>
+                        )}
                       </div>
                     )}
+
+                    <p className="text-[11px] text-[#787166]">
+                      Video walkthroughs: Planned for future cohorts (not yet uploaded). Written notes, downloadable study sheets, quizzes, and browser studio previews are active now.
+                    </p>
 
                     {/* Assessment Section */}
                     <div className="pt-6 border-t border-[#E4DCD0] space-y-5">
@@ -1222,13 +1309,42 @@ export function StudentPortal({ onNavigate }: StudentPortalProps) {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 {filteredResources.map((res) => (
-                  <div key={res.id} className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-6 space-y-2">
+                  <div key={res.id} className="bg-[#FFFFFF] border border-[#E4DCD0] rounded-xl p-6 flex flex-col gap-3">
                     <div className="flex items-center justify-between text-xs text-[#8E632D] font-medium">
                       <span>{res.category}</span>
                       <span className="text-[#787166]">{res.format}</span>
                     </div>
                     <h3 className="font-display text-lg font-semibold text-[#1A1917]">{res.title}</h3>
-                    <p className="text-sm text-[#57524A] leading-relaxed">{res.description}</p>
+                    <p className="text-sm text-[#57524A] leading-relaxed flex-1">{res.description}</p>
+                    {res.pdfUrl ? (
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <a
+                          href={res.pdfUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#1A1917] text-[#FAF7F2] hover:bg-[#8E632D] rounded-lg text-xs font-semibold transition-colors"
+                        >
+                          <FileText className="w-3.5 h-3.5" />
+                          Open PDF
+                        </a>
+                        <a
+                          href={res.pdfUrl}
+                          download={res.fileName}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-[#E4DCD0] hover:border-[#8E632D] rounded-lg text-xs font-medium text-[#1A1917]"
+                        >
+                          <Download className="w-3.5 h-3.5 text-[#8E632D]" />
+                          Download PDF
+                        </a>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => downloadTextFile(res.fileName, res.content)}
+                        className="inline-flex items-center gap-1.5 self-start px-3.5 py-2 border border-[#E4DCD0] hover:border-[#8E632D] rounded-lg text-xs font-medium text-[#1A1917] cursor-pointer"
+                      >
+                        <Download className="w-3.5 h-3.5 text-[#8E632D]" />
+                        Download Guide
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>

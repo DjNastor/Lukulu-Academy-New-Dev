@@ -2,12 +2,16 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowRight, CheckCircle2, Clock, LogIn, ShieldCheck, XCircle } from 'lucide-react';
 import { collection, doc, getDocs, limit, query, serverTimestamp, setDoc, where } from 'firebase/firestore';
 import { useAuth } from '../context/AuthContext';
-import { FLAGSHIP_PROGRAMME, INITIAL_COURSES } from '../data/curriculum';
+import { FLAGSHIP_PROGRAMME, INITIAL_COURSES, PRICING_TIERS } from '../data/curriculum';
 import { db, handleFirestoreError, makeSafeId, OperationType } from '../lib/firebase';
-import type { AppRoute, EnrolmentApplication } from '../types/academy';
+import type { AppRoute, EnrolmentApplication, PricingTier } from '../types/academy';
 
 interface NavProps {
   onNavigate: (route: AppRoute) => void;
+}
+
+interface ApplyPageProps extends NavProps {
+  initialCourseId?: PricingTier['id'];
 }
 
 export function LoginPage({ onNavigate }: NavProps) {
@@ -84,12 +88,12 @@ export function LoginPage({ onNavigate }: NavProps) {
   );
 }
 
-export function ApplyPage({ onNavigate }: NavProps) {
+export function ApplyPage({ onNavigate, initialCourseId = 'combined-programme' }: ApplyPageProps) {
   const { user, profile, authReady, signInWithGoogle, signingIn, markEnrolmentPending } = useAuth();
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [country, setCountry] = useState('');
-  const [courseId, setCourseId] = useState('combined-programme');
+  const [courseId, setCourseId] = useState<string>(initialCourseId);
   const [experienceLevel, setExperienceLevel] = useState<'beginner' | 'intermediate' | 'advanced'>('beginner');
   const [goals, setGoals] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -97,6 +101,10 @@ export function ApplyPage({ onNavigate }: NavProps) {
   const [error, setError] = useState<string | null>(null);
   const [myApplications, setMyApplications] = useState<EnrolmentApplication[]>([]);
   const [loadingApps, setLoadingApps] = useState(false);
+
+  useEffect(() => {
+    setCourseId(initialCourseId);
+  }, [initialCourseId]);
 
   useEffect(() => {
     if (profile?.displayName && !fullName) setFullName(profile.displayName);
@@ -187,8 +195,8 @@ export function ApplyPage({ onNavigate }: NavProps) {
           <p className="text-xs font-semibold text-[#8E632D] mb-2">Enrolment Application</p>
           <h1 className="font-display text-4xl font-semibold tracking-tight mb-3">Apply to Lukulu Academy</h1>
           <p className="text-sm lg:text-base text-[#57524A] leading-relaxed">
-            Combined programme: {FLAGSHIP_PROGRAMME.title} — {FLAGSHIP_PROGRAMME.duration},{' '}
-            {FLAGSHIP_PROGRAMME.price}, {FLAGSHIP_PROGRAMME.format}.
+            Choose an individual focus track or save R2,000 with the 3-month Combined Master Programme
+            ({FLAGSHIP_PROGRAMME.price}). No payment is charged on submission.
           </p>
         </div>
 
@@ -295,11 +303,11 @@ export function ApplyPage({ onNavigate }: NavProps) {
                       onChange={(e) => setCourseId(e.target.value)}
                       className="w-full px-3.5 py-2.5 bg-[#FAF7F2] border border-[#E4DCD0] rounded-lg text-sm focus:border-[#8E632D]"
                     >
-                      <option value="combined-programme">
-                        {FLAGSHIP_PROGRAMME.title} (3 months · R10,000)
-                      </option>
-                      {INITIAL_COURSES.map((c) => (
-                        <option key={c.id} value={c.id}>{c.title}</option>
+                      {PRICING_TIERS.map((tier) => (
+                        <option key={tier.id} value={tier.id}>
+                          {tier.name} — {tier.price} ({tier.duration}
+                          {tier.featured ? ' · Save R2,000' : ''})
+                        </option>
                       ))}
                     </select>
                   </div>

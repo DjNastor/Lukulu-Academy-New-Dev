@@ -6,6 +6,7 @@ import type {
   LearningResourceItem,
   PianoRollNote,
   PlaylistBlock,
+  PricingTier,
 } from '../types/academy';
 
 export const ACADEMY_IMAGES = {
@@ -16,48 +17,251 @@ export const ACADEMY_IMAGES = {
 } as const;
 
 export const FLAGSHIP_PROGRAMME = {
-  title: 'FL Studio Music Production + Music Business',
+  title: 'Combined Master Programme (FL Studio + Music Business)',
   duration: '3 months',
   price: 'R10,000',
   format: 'Remote and self-paced',
+  savings: 'Save R2,000 compared to enrolling separately',
   summary:
-    'A single combined programme pairing practical FL Studio music production training with real-world music business fundamentals, guided assignments, and progress tracking.',
+    'A single combined programme pairing practical FL Studio music production training with real-world music business fundamentals, guided assignments, official PDF guides, and progress tracking.',
   includes: [
-    'Full FL Studio Music Production curriculum & practical labs',
-    'Full Music Business curriculum covering rights, royalties & releases',
-    'Browser-based Lukulu DAW Studio simulator access',
-    'Assignments, instructor feedback & progress tracking',
+    'Full FL Studio Production curriculum (4 modules · 13 lessons) & practical labs',
+    'Full Music Business curriculum (4 modules) covering rights, royalties & releases',
+    'Browser-based Lukulu DAW Simulator with shortcuts & Chord Stamps',
+    'Both downloadable FL Studio PDF guides, study sheets & cloud project saves',
   ],
 } as const;
+
+export const PRICING_TIERS: PricingTier[] = [
+  {
+    id: 'fl-studio-production',
+    name: 'FL Studio Production',
+    subtitle: 'Practical Beatmaking, Workflow & Mixing',
+    price: 'R6,500',
+    duration: '8 weeks',
+    format: 'Remote & self-paced',
+    includes: [
+      'Full FL Studio Production curriculum (4 modules · 13 lessons)',
+      '10-Step Workflow & Windows/Mac Shortcuts PDF guides',
+      'Modern FL Studio tools guide (Chord Stamps, Stem Separation, 25 Mixer Slots)',
+      'Browser-based Lukulu DAW Simulator + M02 Afro House lab',
+      'Cloud project saves, stereo WAV export & audio previews',
+      'Progress tracking & completion certificate eligibility',
+    ],
+    ctaLabel: 'Apply for FL Studio Production',
+  },
+  {
+    id: 'combined-programme',
+    name: 'Combined Master Programme',
+    subtitle: 'FL Studio Production + Music Business',
+    price: 'R10,000',
+    duration: '3 months',
+    format: 'Remote & self-paced',
+    featured: true,
+    savingsNote: 'Best value — save R2,000 vs. separate tracks (R12,000 combined value)',
+    includes: [
+      'Everything in FL Studio Production + Music Business (8 full modules)',
+      'Full Lukulu DAW Simulator, shortcuts, Chord Stamps & cloud saves',
+      'All practical labs (including M02 Afro House 8-bar beat)',
+      'All downloadable PDFs, split sheet & 4-week release checklists',
+      'Instructor feedback on both production & business assessments',
+      'Unified production-to-release roadmap & certificate eligibility',
+    ],
+    ctaLabel: 'Apply for Master Programme',
+  },
+  {
+    id: 'music-business',
+    name: 'Music Business',
+    subtitle: 'Industry, Rights, Royalties & Releases',
+    price: 'R5,500',
+    duration: '6 weeks',
+    format: 'Remote & self-paced',
+    includes: [
+      'Full Music Business curriculum (4 modules)',
+      'Copyright, publishing, royalties & neighbouring rights',
+      'Contracts, split sheets, distribution & release planning',
+      'Knowledge checks & written assessment feedback',
+      'Downloadable split sheet & 4-week release checklists',
+      'Progress tracking & completion certificate eligibility',
+    ],
+    ctaLabel: 'Apply for Music Business',
+  },
+];
 
 export const LEARNING_RESOURCES: LearningResourceItem[] = [
   {
     id: 'res-split-sheet',
     title: 'Split Sheet Preparation Guide',
     category: 'Music Business',
-    format: 'Checklist',
+    format: 'Downloadable Guide (.md)',
+    fileName: 'lukulu-split-sheet-guide.md',
     description: 'Essential items to verify with songwriters, producers, and featured vocalists before signing splits.',
+    content: `# Lukulu Academy — Split Sheet Preparation Guide
+
+Before releasing or registering any collaborative track, document every contributor in writing.
+
+## Essential Track Details
+- Working & final track title
+- Recording date & studio location
+- ISRC (for the master recording, if assigned)
+- UPC (for the release bundle, if assigned)
+- Release date & label / distributor name
+
+## Contributor Table (Record for Each Person)
+- Full legal name & stage/artist name
+- Role (lyricist, melody writer, beat producer, vocal performer, session musician)
+- Composition / publishing split percentage (must total 100%)
+- Master recording split percentage (agreed separately; must total 100%)
+- PRO / CMO affiliation (e.g., SAMRO, CAPASSO, SAMPRA, or local equivalent) & IPI/CAE number
+- Contact email & phone number
+- Signature & date
+
+## Pre-Release Checklist
+1. Confirm composition splits total exactly 100%.
+2. Clarify whether producer shares include both publishing and master points.
+3. Confirm clearance status for any sampled audio or leased beats.
+4. Keep signed PDF copies in a shared archive accessible to all contributors.
+5. Register the final work with your relevant PRO / CMO before release day.
+`,
   },
   {
     id: 'res-release-calendar',
     title: '4-Week Single Release Checklist',
     category: 'Music Business',
-    format: 'Template',
+    format: 'Downloadable Template (.md)',
+    fileName: 'lukulu-4-week-release-checklist.md',
     description: 'Step-by-step pre-release timeline covering master WAV checks, artwork, metadata, distribution, and registration.',
+    content: `# Lukulu Academy — 4-Week Single Release Checklist
+
+## Week -4: Masters & Paperwork
+- Finalise 24-bit/16-bit 44.1 kHz stereo WAV master
+- Verify clean start/end fades with no clipping or silence errors
+- Finalise square cover artwork (minimum 3000 x 3000 px, RGB, JPG/PNG, no blurry text)
+- Sign split sheet with all writers, producers, and featured artists
+
+## Week -3: Distribution & Metadata
+- Upload master WAV and artwork to your distributor
+- Double-check artist name spelling, featured credits, genre, explicit tag, and lyrics
+- Submit editorial pitching notes where supported by streaming platforms
+- Confirm release date and pre-save link generation
+
+## Week -2: Registration & Assets
+- Prepare clean short teaser clips (15–30 seconds) highlighting the hook or groove
+- Draft press bio, release story, and short social copy
+- Confirm publishing and neighbouring-rights registration queue
+
+## Week -1: Launch Preparation
+- Test pre-save link across mobile and desktop browsers
+- Schedule release-day posts and send direct links to DJs, playlists, and supporters
+- Prepare a follow-up content plan for Weeks +1 to +4 after release
+`,
   },
   {
     id: 'res-afrohouse-tempo',
     title: 'Genre Tempo & Groove Reference',
     category: 'Production',
-    format: 'Quick Guide',
+    format: 'Downloadable Guide (.md)',
+    fileName: 'lukulu-tempo-groove-reference.md',
     description: 'Starting BPM ranges and swing references for Afro House, Amapiano, Deep House, Hip-Hop, and R&B.',
+    content: `# Lukulu Academy — Genre Tempo & Groove Reference
+
+Use these starting ranges inside the Lukulu DAW Simulator or FL Studio:
+
+| Genre | Typical BPM Range | Suggested Swing | Rhythmic Focus |
+| --- | --- | --- | --- |
+| Afro House | 118 – 124 BPM | 8% – 22% | Four-on-the-floor kick, syncopated percussion, shaker movement |
+| Amapiano | 110 – 116 BPM | 12% – 28% | Syncopated log drum bassline, sparse hats, swung shakers |
+| Deep House | 118 – 125 BPM | 5% – 18% | Warm chords, offbeat open hat, punchy sub-bass |
+| Hip-Hop / Boom Bap | 82 – 98 BPM | 15% – 35% | Strong snare on 2 and 4, swung kick placement |
+| Trap | 130 – 150 BPM | 0% – 8% | Half-time snare feel on beat 3, fast hi-hat variations |
+| R&B | 65 – 95 BPM | 5% – 20% | Space around vocals, warm sustained chords |
+
+## Quick M02 Afro House Lab Targets
+- Tempo: 118 – 124 BPM
+- Kick: Steps 1, 5, 9, 13 (four-on-the-floor)
+- Clap / Snare: Beats 2 and 4 (Steps 5 and 13)
+- Hats & Percussion: Offbeat motion and syncopated fills
+- Playlist: Arrange clips across 8 bars (intro, groove, breakdown/build)
+`,
   },
   {
     id: 'res-gain-staging',
     title: 'Mixer Gain Staging & EQ Starting Points',
     category: 'Production',
-    format: 'Quick Guide',
+    format: 'Downloadable Guide (.md)',
+    fileName: 'lukulu-gain-staging-eq-guide.md',
     description: 'Practical headroom targets and high-pass / low-shelf habits to keep mixes clean before mastering.',
+    content: `# Lukulu Academy — Mixer Gain Staging & EQ Starting Points
+
+## Headroom Habits
+- Avoid pushing individual channels or the master bus into clipping.
+- Balance drums first (Kick as anchor, then Clap/Snare, then Hats & Percussion).
+- Bring Bass in gently around the Kick so low frequencies stay tight.
+- Keep Master Peak comfortably below 0 dBFS so the mix breathes before mastering.
+
+## 3-Band EQ Starting Points (Lukulu DAW Mixer)
+- Low (220 Hz shelf): Trim excess mud (-2 to -5 dB) on hats, claps, and bright leads; keep fullness on kick and bass.
+- Mid (1.2 kHz peaking): Carve space (+2 dB boost for presence or -2 dB cut to reduce harshness/boxiness).
+- High (4.2 kHz shelf): Add subtle air (+1 to +3 dB) to shakers, claps, and leads; tame sharpness if fatiguing.
+
+## Spatial Effects (Reverb & Delay)
+- Keep Kick and Sub-Bass dry (minimal/zero reverb and delay) for punch.
+- Add short reverb to Claps, Snares, and Percussion for natural room glue.
+- Use tempo-synced delay lightly on Chords and Leads so grooves remain clean.
+`,
+  },
+  {
+    id: 'res-fl-beginner-workflow',
+    title: 'FL Studio Beginner Workflow (10-Step Guide)',
+    category: 'Production',
+    format: 'Official Course PDF (15 pages)',
+    fileName: 'FL_Studio_Beginner_Workflow.pdf',
+    pdfUrl: '/assets/aistudio/FL_Studio_Beginner_Workflow_8cbde61c.pdf',
+    description: 'Complete 10-step path from New Project to Export Final Song, the 5 main FL Studio windows, beginner tips, and student challenge.',
+    content: '',
+  },
+  {
+    id: 'res-fl-shortcuts',
+    title: 'FL Studio Keyboard Shortcuts (Windows & Mac)',
+    category: 'Production',
+    format: 'Quick Reference PDF (10 pages)',
+    fileName: 'fl_studio_shortcuts.pdf',
+    pdfUrl: '/assets/aistudio/fl_studio_shortcuts_98ac8404.pdf',
+    description: 'Color-coded Windows and Mac shortcuts for Mixer, Piano Roll, Playlist, Channel Rack, Pattern/Song mode, recording, and exports.',
+    content: '',
+  },
+  {
+    id: 'res-fl-modern-features',
+    title: 'Up-to-Date FL Studio Features & Editions Guide',
+    category: 'Production',
+    format: 'Downloadable Guide (.md)',
+    fileName: 'lukulu-fl-studio-modern-features.md',
+    description: 'Key modern FL Studio updates including Chord Progression Tool, Stem Separation, 25 Mixer Slots, Loop Starter, and FL Cloud backups.',
+    content: `# Lukulu Academy — Modern FL Studio Features Overview
+
+Reference aligned with official Image-Line documentation (image-line.com/fl-studio/features). Always check Image-Line directly for the latest edition matrix.
+
+## Modern Production Features to Know
+- **Chord Progression Tool & Chord Detection Panel:** Generate chord progressions matched to key/mood inside the Piano Roll, lock chords you like, shuffle variations, and view detected chords live.
+- **Chord Stamps:** Drop triads, seventh chords, and inversions straight onto the Piano Roll grid quickly.
+- **AI-Powered Stem Separation (4- & 6-Stem Models):** Separate finished tracks into Vocals, Drums, Bass, Guitar, Piano, and Instruments (6-stem model in All Plugins Edition) directly inside FL Studio for remixing and study.
+- **Expanded Mixer Effects Slots:** Individual Mixer tracks now expand up to **25 effects slots** dynamically for deeper signal chains.
+- **Loop Starter & FL Cloud Integration:** Drop matched loops/one-shots quickly and back up project files directly to FL Cloud storage.
+- **Enhanced Split by Channel:** Quickly break patterns into separate organised Playlist tracks.
+- **Lifetime Free Updates:** Purchased FL Studio editions include future version updates for that edition at no additional cost.
+
+## Lukulu Academy Core 5-Window Shortcuts (Windows / Mac)
+- F5 — Playlist
+- F6 — Channel Rack / Step Sequencer
+- F7 — Piano Roll
+- F8 — Browser / Plugin Picker
+- F9 — Mixer
+- Space — Start / Stop Playback
+- L — Switch Pattern / Song Mode
+- Ctrl/Cmd + M — Toggle Metronome
+- Ctrl/Cmd + S — Save Project
+- Ctrl/Cmd + R — Export WAV
+`,
   },
 ];
 
@@ -87,13 +291,13 @@ export const INITIAL_COURSES: CourseDefinition[] = [
       'Master modern digital music production from first principles to release-ready mixes using DAW workflows, theory, synthesis, and practical arrangement.',
     description:
       'A structured four-module training track built around hands-on studio practice. Learn how digital audio workstations work, build rhythmic foundations in the Channel Rack and Step Sequencer, compose expressive melodies in the Piano Roll, arrange full tracks in the Playlist, and finish clean, balanced mixes ready for distribution.',
-    durationLabel: '4 Modules · 12 Guided Lessons',
+    durationLabel: '4 Modules · 13 Guided Lessons',
     imageUrl: ACADEMY_IMAGES.flProduction,
     highlights: [
-      'DAW architecture, tempo, rhythm, and workflow efficiency',
-      'Music theory, scales, chords, and expressive Piano Roll composition',
-      'Drum programming, Channel Rack, Step Sequencer, and sound selection',
-      'Playlist arrangement, Mixer routing, EQ, compression, mixing, and mastering',
+      '10-step beginner FL Studio workflow & 5 main windows (Browser, Channel Rack, Piano Roll, Playlist, Mixer)',
+      'Windows & Mac keyboard shortcuts (F5–F9, Space, L, Ctrl/Cmd+S/R) taught alongside real practice',
+      'Modern FL Studio tools: Chord Progression Tool, Chord Stamps, Stem Separation, 25 Mixer Slots & FL Cloud',
+      'Drum programming, MIDI melody writing, arrangement, mixing, mastering, and WAV export',
     ],
     modules: [
       {
@@ -245,6 +449,60 @@ export const INITIAL_COURSES: CourseDefinition[] = [
                 options: ['1, 3, 5, 7', '1, 5, 9, 13', '2, 6, 10, 14', '4, 8, 12, 16'],
                 correctIndex: 1,
                 explanation: 'Each quarter-note beat spans 4 steps, so beats 1–4 fall on steps 1, 5, 9, and 13.',
+              },
+            ],
+            linkedAssignmentId: 'assign-afrohouse-drums',
+          },
+          {
+            id: 'les-prod-104',
+            courseId: 'fl-studio-production',
+            moduleId: 'mod-prod-foundations',
+            title: '1.4 The 10-Step FL Studio Workflow, Shortcuts & Modern Features',
+            order: 4,
+            durationLabel: '16 min read',
+            intro:
+              'Follow one repeatable 10-step workflow from blank project to exported song, build speed with Windows & Mac shortcuts, and understand the latest FL Studio capabilities.',
+            objectives: [
+              'Recite and apply the 10-step FL Studio Beginner Workflow on every new beat.',
+              'Navigate the 5 main windows rapidly using F5 (Playlist), F6 (Channel Rack), F7 (Piano Roll), F8 (Browser), and F9 (Mixer).',
+              'Recognise modern FL Studio updates including Chord Progression Tool, Stem Separation, 25 Mixer Slots, Loop Starter, and FL Cloud backups.',
+            ],
+            notes: [
+              'The 10-Step Beginner Workflow: New Project → Set Tempo → Choose Sounds (Browser) → Create Drums (Channel Rack) → Create Melody/Chords (Piano Roll) → Arrange in Playlist → Route to Mixer → Add Effects & Mix → Save Project (.flp) → Export Final Song (WAV/MP3).',
+              'Essential Windows/Mac shortcuts shared by FL Studio and this simulator: Space (Play/Stop), F5 (Playlist), F6 (Channel Rack), F7 (Piano Roll), F8 (Browser), F9 (Mixer), L (Pattern/Song mode), Ctrl/Cmd+M (Metronome), Ctrl/Cmd+S (Save), Ctrl/Cmd+R (Export WAV).',
+              'Modern FL Studio features to stay current with: Chord Progression Tool & Chord Detection Panel, Chord Stamps, 4- and 6-stem AI Stem Separation (6-stem in All Plugins Edition), up to 25 dynamic Mixer effects slots per track, Loop Starter, enhanced Split by Channel, and FL Cloud project backups under Image-Line Lifetime Free Updates.',
+            ],
+            keyTerms: [
+              { term: 'FLP File', definition: 'Your editable FL Studio working project file — separate from the exported WAV or MP3 master.' },
+              { term: 'Chord Stamps', definition: 'One-click Piano Roll helper for dropping full major, minor, and seventh chords onto the grid.' },
+              { term: 'Stem Separation', definition: 'AI-assisted splitting of mixed audio into Vocals, Drums, Bass, and Instruments inside FL Studio.' },
+            ],
+            listeningGuide:
+              'Download both official PDFs in Learning Resources (10-Step Beginner Workflow & Windows/Mac Shortcuts) and keep them open while practising inside the Lukulu DAW Simulator.',
+            revisionPoints: [
+              'Always save your working project early (File → Save) — saving is not the same as exporting audio.',
+              'Use F5–F9 instead of hunting through menus when switching between the five main windows.',
+              'Start small: 1 kick, 1 clap/snare, 1 hat, 1 bass, and 1 main instrument.',
+            ],
+            quiz: [
+              {
+                id: 'q-prod-104-1',
+                prompt: 'Which shortcut opens the Mixer in FL Studio (and inside the Lukulu DAW Simulator)?',
+                options: ['F5', 'F6', 'F7', 'F9'],
+                correctIndex: 3,
+                explanation: 'F9 toggles the Mixer; F5 Playlist, F6 Channel Rack, F7 Piano Roll, and F8 Browser/Plugin Picker.',
+              },
+              {
+                id: 'q-prod-104-2',
+                prompt: 'How does an FL Studio .flp project file differ from an exported WAV file?',
+                options: [
+                  'An .flp file is a compressed streaming audio file',
+                  'An .flp stores your editable project data, while WAV is the rendered audio song',
+                  'A WAV file keeps all MIDI patterns editable',
+                  'They are identical formats',
+                ],
+                correctIndex: 1,
+                explanation: 'Saving keeps the editable project (.flp); exporting/rendering creates the playable WAV or MP3 audio.',
               },
             ],
             linkedAssignmentId: 'assign-afrohouse-drums',

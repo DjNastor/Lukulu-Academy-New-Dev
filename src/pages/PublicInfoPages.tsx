@@ -1,13 +1,18 @@
 import { useState, type FormEvent } from 'react';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { PricingTiersSection } from '../components/PricingTiersSection';
 import { StudioImage } from '../components/StudioImage';
 import { ACADEMY_IMAGES, FLAGSHIP_PROGRAMME, INITIAL_COURSES } from '../data/curriculum';
 import { db, handleFirestoreError, makeSafeId, OperationType } from '../lib/firebase';
-import type { AppRoute } from '../types/academy';
+import type { AppRoute, PricingTier } from '../types/academy';
 
 interface NavProps {
   onNavigate: (route: AppRoute) => void;
+}
+
+interface CoursesPageProps extends NavProps {
+  onSelectTier: (tierId: PricingTier['id']) => void;
 }
 
 export function AboutPage({ onNavigate }: NavProps) {
@@ -73,7 +78,7 @@ export function AboutPage({ onNavigate }: NavProps) {
   );
 }
 
-export function CoursesPage({ onNavigate }: NavProps) {
+export function CoursesPage({ onNavigate, onSelectTier }: CoursesPageProps) {
   const [filter, setFilter] = useState<'all' | 'production' | 'business'>('all');
   const visibleCourses = INITIAL_COURSES.filter((c) => filter === 'all' || c.category === filter);
 
@@ -87,8 +92,8 @@ export function CoursesPage({ onNavigate }: NavProps) {
               FL Studio Production &amp; Music Business
             </h1>
             <p className="text-sm lg:text-base text-[#57524A] leading-relaxed">
-              Review the full syllabus across both core disciplines. Combined flagship enrolment is
-              3 months, remote and self-paced, at {FLAGSHIP_PROGRAMME.price}.
+              Review the full syllabus across both pathways, or enrol in the combined 3-month Full
+              Academy Programme ({FLAGSHIP_PROGRAMME.price}) and save R2,000.
             </p>
           </div>
 
@@ -113,21 +118,8 @@ export function CoursesPage({ onNavigate }: NavProps) {
           </div>
         </div>
 
-        {/* Flagship summary strip */}
-        <div className="bg-white border border-[#E4DCD0] rounded-xl p-6 mb-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div>
-            <p className="text-xs font-semibold text-[#8E632D] mb-1">Combined Programme</p>
-            <h2 className="font-display text-xl font-semibold">{FLAGSHIP_PROGRAMME.title}</h2>
-            <p className="text-xs text-[#57524A] mt-1">
-              {FLAGSHIP_PROGRAMME.duration} · {FLAGSHIP_PROGRAMME.price} · {FLAGSHIP_PROGRAMME.format}
-            </p>
-          </div>
-          <button
-            onClick={() => onNavigate('apply')}
-            className="px-5 py-2.5 bg-[#8E632D] text-white text-sm font-semibold rounded-lg hover:bg-[#765022] whitespace-nowrap cursor-pointer self-start md:self-auto"
-          >
-            Apply Now
-          </button>
+        <div className="mb-14">
+          <PricingTiersSection onSelectTier={onSelectTier} />
         </div>
 
         <div className="space-y-10">
@@ -329,8 +321,10 @@ export function ContactPage() {
               <p className="text-[#1A1917] font-medium">Lukulu Recordings</p>
             </div>
             <div>
-              <p className="text-xs text-[#7A7368] mb-0.5">Combined Programme</p>
-              <p className="text-[#1A1917]">{FLAGSHIP_PROGRAMME.duration} · {FLAGSHIP_PROGRAMME.price}</p>
+              <p className="text-xs text-[#7A7368] mb-0.5">Programme Options</p>
+              <p className="text-[#1A1917]">FL Studio Production · R6,500 (8 weeks)</p>
+              <p className="text-[#1A1917]">Music Business · R5,500 (6 weeks)</p>
+              <p className="text-[#8E632D] font-medium">Combined Master Programme · {FLAGSHIP_PROGRAMME.price} (3 months · Save R2,000)</p>
             </div>
             <div>
               <p className="text-xs text-[#7A7368] mb-0.5">Format</p>

@@ -237,12 +237,28 @@ export interface DawProjectRecord {
   updatedAt?: unknown;
 }
 
+export interface PricingTier {
+  id: 'music-business' | 'fl-studio-production' | 'combined-programme';
+  name: string;
+  subtitle: string;
+  price: string;
+  duration: string;
+  format: string;
+  featured?: boolean;
+  savingsNote?: string;
+  includes: string[];
+  ctaLabel: string;
+}
+
 export interface LearningResourceItem {
   id: string;
   title: string;
   category: 'Production' | 'Music Business' | 'Templates';
   description: string;
   format: string;
+  fileName: string;
+  content: string;
+  pdfUrl?: string;
 }
 
 export interface AnnouncementItem {
